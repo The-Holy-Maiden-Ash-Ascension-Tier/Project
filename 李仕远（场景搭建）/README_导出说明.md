@@ -1,20 +1,20 @@
-# 圣女：灰烬天阶 — 灰盒导出包说明
+# 圣女：灰烬天阶 — 场景灰盒导出包说明
 
-导出时间：2026-12-23（含地狱关渲染升级 + 场景切换菜单）　引擎版本：Unity 2022.3.62f3c1（LTS）
+导出时间：2026-12-23（地狱关写实化 + 暗红电影感 + 空间放大 + 场景切换菜单）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 ## 一、包里有什么
 
 | 文件 | 用途 | 给谁 |
 |---|---|---|
-| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、99 个 Prefab、35 个数据资产、66 个材质、4 个 Shader、14 个运行时脚本 + 16 个编辑器脚本（共 283 项） | 要打开工程继续做的队员 |
+| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、104 个 Prefab、35 个数据资产、67 个材质、5 个 Shader、9 张程序化贴图、2 个尖峰网格、14 个运行时脚本 + 17 个编辑器脚本（共 257 个资源文件） | 要打开工程继续做的队员 |
 | `ShengNvGreybox_Windows_x64.zip` | 可直接运行的 Windows 64 位灰盒程序（解压后运行 `ShengNvGreybox.exe`） | 只想试玩/看流程的人 |
-| `DesignDocs.zip` | 设计文档：场景设计、资源架构规范、架构图 | 所有人 |
+| `DesignDocs.zip` | 设计文档：场景设计（含 12.5 地狱关写实化记录）、资源架构规范、资源架构图 | 所有人 |
 
 ## 二、队员怎么导入 Unity 工程
 
 1. 用 **Unity 2022.3.62f3c1** 新建一个 3D（**Built-in RP**）空工程（或打开已有工程）。
 2. **把色彩空间设为 Linear**：`Edit → Project Settings → Player → Other Settings → Color Space = Linear`
-   （地狱关的天空盒/熔岩/剪影着色器与电影感后处理是按 Linear 调的；Gamma 下会明显偏亮或偏暗。）
+   （地狱关的天空盒/熔岩/剪影/三向投影着色器与电影感后处理是按 Linear 调的；Gamma 下会明显偏亮或偏暗。）
 3. 菜单 `Assets → Import Package → Custom Package...`，选择 `ShengNvGreybox_UnityPackage.unitypackage`，全选导入。
 4. 把 4 个场景加入 Build Settings（`File → Build Settings`），**顺序必须是**：
    1. `Assets/_Project/Scenes/Boot.unity`
@@ -38,24 +38,43 @@
 
 流程：主菜单 → 地狱（火刑场→居住区→旧教堂，击败守火者）→ 传送门 → 人间（废墟→居住区→火刑场→孤儿院→新大教堂，主教→圣女？→天界印）→ 双印门 → 天界（审判回廊→审判庭，击败审判天使）→ 焚天 / 止火 结局文本。
 
-## 四、地狱关渲染（本次新增）
+## 四、地狱关写实化与空间放大（本次重点更新，仅 01_Hell）
 
-- 天幕：`Art/Shaders/HellSkybox.shader`（深红渐变 + 流动云层 + 地平线光晕），材质 `Art/Materials/Sky/hell_sky.mat`，由 `Atmo_Hell.asset` 的 `skybox` 字段引用。
-- 熔岩地裂：`Art/Shaders/Lava.shader`（世界坐标 fbm 流动亮缝），地面条带 Prefab `Modules/Hell/LavaCracks_Hell`。
-- 远景剪影：`Art/Shaders/Silhouette.shader` + `Modules/Hell/Skyline_Hell`（哥特座堂剪影 + 三段收分尖峰）。
-- 左侧巨门与岩堆：`Modules/Hell/Gate_Hell`、`Rocks_Hell_A/B/C`、`LavaCracks_Small`（备用，场景暂未放置）。
-- 后处理：`Scripts/Rendering/CinematicPost.cs` + `Art/Shaders/HellPostFx.shader`（柔和泛光、ACES、调色、暗角），仅挂在 `01_Hell` 主相机上，材质 `Art/Materials/VFX/hell_postfx.mat`。
-- 调整入口：材质参数在 `Scripts/Editor/SceneDesign/MaterialLibrary.cs`；灯光/后处理参数在 `HellLevelBuilder.cs`；地狱关氛围在 `DataAssetBuilder.cs` 的 `BuildAtmospheres()`；场景件在 `HellSceneryBuilder.cs`。
+人间、天界两关仍是纯色灰盒占位；地狱关单独升级为「参考图的暗红电影感」：
+
+**1. 空间放大**
+- 火刑场：30×30m → **46×46m**，墙高 7.5m，南北走廊净宽 10m、长 12m。
+- 居住区街道：宽 8m → **12m**，广场 14×14m → **24×20m**，两侧民居随之外移。
+- 旧教堂前院：20m → **26m**；街道及其后的区域整体北移 10m，出生点在火刑场南端 (0, 0.1, -13)。
+
+**2. 程序化写实贴图 + 三向投影受光**
+- `Scripts/Editor/SceneDesign/ProceduralTextureBuilder.cs` 生成 9 张可平铺 PNG 到 `Art/Textures/Generated/`：玄武岩地面、条石墙、教堂石、岩石、炭化木、石板瓦、灰烬、巨门石、粒子柔边。
+- `Art/Shaders/LitTriplanar.shader`（`ShengNv/LitTriplanar`）：Built-in Surface Shader，世界空间三向投影，物体不用 UV 就能按真实米制密度铺贴图，带大尺度色差与受光/阴影。
+- 地狱相关材质（地面、条石墙、屋顶、木、教堂石、岩石、巨门、灰烬）全部切换成贴图材质，参数在 `MaterialLibrary.cs`。
+
+**3. 场景件（`Prefabs/Modules/Hell/`）**
+- `Skyline_Hell`：远景哥特座堂剪影 + 尖峰山脊（`Art/Models/Generated/Spire_A/B.asset` 程序化圆锥尖峰网格）。
+- `Gate_Hell`：火刑场左侧巨型石门，凿石 + 浮雕框 + 铁栅栏 + 炭床 + 粒子火焰 + 背光。
+- `OldChurch_GothicCrown`：旧教堂哥特式加冠——双坡屋顶、阶梯山花与玫瑰窗、钟塔尖顶、屋脊小尖塔、两侧扶壁尖塔。
+- `LavaCracks_Hell`：加色透明的熔岩地裂（6 条主裂缝 + 10 条分支 + 6 处角落熔池，Quad + 边缘噪声淡出）。
+- `Prop_HellBrazier`（石座火盆 + 粒子火焰，场景 14 个）、`Prop_Rubble_A/B`（墙脚落石堆）、`Rocks_Hell_A/B/C`。
+- 火刑场墙体细节：墙顶压顶石、墙脚勒脚、内侧扶壁（墩柱 + 收分压顶 + 加厚底座）。
+
+**4. 天幕、光照与后处理**
+- 天空盒 `Art/Shaders/HellSkybox.shader`（深红渐变 + 云层 + 收紧的落日余晖），材质 `Art/Materials/Sky/hell_sky.mat`，由 `Atmo_Hell.asset` 的 `skybox` 字段引用；运行时 `LevelContext` 按 `AtmosphereDef` 切换 Skybox 清屏。
+- 光照：暗红雾 + 低环境光，主要靠火刑柱主光（带阴影）+ 贴脸补光 + 街道/火盆点光，暗部保留砖石纹理。
+- 后处理 `Scripts/Rendering/CinematicPost.cs` + `Art/Shaders/HellPostFx.shader`（HDR 泛光、ACES、调色、暗角），仅挂在 `01_Hell` 主相机，材质 `Art/Materials/VFX/hell_postfx.mat`。
+- 调整入口：材质/天空盒参数在 `MaterialLibrary.cs`；灯光与后处理参数在 `HellLevelBuilder.cs`；地狱关氛围在 `DataAssetBuilder.cs` 的 `BuildAtmospheres()`；场景件与贴图在 `HellSceneryBuilder.cs`、`ProceduralTextureBuilder.cs`。
 
 ## 五、想改内容 / 重新生成
 
 - 改文字、旗标、交互半径：`Assets/_Project/Data/Interactables/*.asset`
 - 改关卡标题、出生点、氛围：`Assets/_Project/Data/Levels/*.asset`、`Data/Atmosphere/*.asset`
 - 改区域几何：`Assets/_Project/Scripts/Editor/SceneDesign/AreaPrefabBuilder.cs`
-- 改地狱场景件：`.../HellSceneryBuilder.cs`
+- 改地狱场景件 / 贴图：`.../HellSceneryBuilder.cs`、`.../ProceduralTextureBuilder.cs`
 - 改摆放 / 灯光 / 检查点：`.../HellLevelBuilder.cs`、`MortalLevelBuilder.cs`、`CelestialLevelBuilder.cs`
 - 快速切换场景：菜单 `SceneDesign → 打开关卡场景 → Boot / 01_Hell / 02_Mortal / 03_Celestial`
-- 一键重建（会重写 Data / Prefab / 场景）：
+- 一键重建（会重写贴图 / Materials / Data / Prefabs / 场景）：
   菜单 `SceneDesign → Build All (Materials + Data + Prefabs + Scenes)`
   菜单 `SceneDesign → Build Windows Player (Greybox)`
   菜单 `SceneDesign → Export Unity Package (Assets 全量)`
@@ -64,8 +83,10 @@
   Unity.exe -batchmode -nographics -projectPath <工程路径> ^
     -executeMethod ShengNv.EditorTools.ExportTool.ExportAll -quit -logFile Logs/export_all.log
   ```
-- 架构规则、目录命名、锚点表见 `DesignDocs/资源架构规范.md`；场景尺寸与路线见 `DesignDocs/圣女_场景设计.md`。
+- 架构规则、目录命名、锚点表见 `DesignDocs/资源架构规范.md`；场景尺寸与路线见 `DesignDocs/圣女_场景设计.md`（12.5 节为地狱关写实化参数）。
 
-## 六、当前边界（灰盒阶段）
+## 六、当前边界
 
-正式角色模型、动作、战斗、敌人 AI、音频均未接入；场景为灰盒体量占位；进度只存内存，尚未做存档。
+- 正式角色模型、动作、战斗、敌人 AI、音频均未接入；玩家与 NPC/Boss 仍是胶囊/方块占位，拾取物是发光小方块。
+- 只有地狱关做了写实化与空间放大；人间、天界仍为灰盒体量。
+- 进度只存内存，尚未做存档。
