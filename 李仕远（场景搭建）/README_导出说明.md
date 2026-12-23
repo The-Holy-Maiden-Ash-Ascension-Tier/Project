@@ -1,0 +1,71 @@
+# 圣女：灰烬天阶 — 灰盒导出包说明
+
+导出时间：2026-12-23（含地狱关渲染升级 + 场景切换菜单）　引擎版本：Unity 2022.3.62f3c1（LTS）
+
+## 一、包里有什么
+
+| 文件 | 用途 | 给谁 |
+|---|---|---|
+| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、99 个 Prefab、35 个数据资产、66 个材质、4 个 Shader、14 个运行时脚本 + 16 个编辑器脚本（共 283 项） | 要打开工程继续做的队员 |
+| `ShengNvGreybox_Windows_x64.zip` | 可直接运行的 Windows 64 位灰盒程序（解压后运行 `ShengNvGreybox.exe`） | 只想试玩/看流程的人 |
+| `DesignDocs.zip` | 设计文档：场景设计、资源架构规范、架构图 | 所有人 |
+
+## 二、队员怎么导入 Unity 工程
+
+1. 用 **Unity 2022.3.62f3c1** 新建一个 3D（**Built-in RP**）空工程（或打开已有工程）。
+2. **把色彩空间设为 Linear**：`Edit → Project Settings → Player → Other Settings → Color Space = Linear`
+   （地狱关的天空盒/熔岩/剪影着色器与电影感后处理是按 Linear 调的；Gamma 下会明显偏亮或偏暗。）
+3. 菜单 `Assets → Import Package → Custom Package...`，选择 `ShengNvGreybox_UnityPackage.unitypackage`，全选导入。
+4. 把 4 个场景加入 Build Settings（`File → Build Settings`），**顺序必须是**：
+   1. `Assets/_Project/Scenes/Boot.unity`
+   2. `Assets/_Project/Scenes/01_Hell.unity`
+   3. `Assets/_Project/Scenes/02_Mortal.unity`
+   4. `Assets/_Project/Scenes/03_Celestial.unity`
+5. 打开 `Boot.unity` 点 Play 即可；也可以直接用菜单 `SceneDesign → 打开关卡场景` 切换四关。
+
+> 注意：
+> - 不用导入 `Library/`、`Temp/`、`Build/`，包里也没有。
+> - 不依赖任何额外的 Package（不需要 Post Processing / URP / HDRP）；着色器与后处理都在 `Assets/_Project/Art/Shaders` 与 `Scripts/Rendering` 里。
+> - 首次导入后如 Project 窗口未显示，右键 `Assets/_Project` → Reimport。
+> - 包内不含 `ProjectSettings`，Input Manager 用默认轴（Horizontal/Vertical/Jump/Mouse X/Y）即可。
+> - 首次在编辑器里打开 `01_Hell`，如果场景偏黑/偏亮，先确认上面第 2 步的 Color Space 是 Linear。
+
+## 三、不想装 Unity 怎么玩
+
+解压 `ShengNvGreybox_Windows_x64.zip` → 双击 `ShengNvGreybox.exe` → 点“开始游戏”。
+
+操作：`WASD` 移动，鼠标转视角，`Shift` 奔跑，`空格` 跳跃，`E` 交互（拾取 / 对话 / 对 Boss 占位按 3 次击败），`R` 回到检查点，`Esc` 释放鼠标。
+
+流程：主菜单 → 地狱（火刑场→居住区→旧教堂，击败守火者）→ 传送门 → 人间（废墟→居住区→火刑场→孤儿院→新大教堂，主教→圣女？→天界印）→ 双印门 → 天界（审判回廊→审判庭，击败审判天使）→ 焚天 / 止火 结局文本。
+
+## 四、地狱关渲染（本次新增）
+
+- 天幕：`Art/Shaders/HellSkybox.shader`（深红渐变 + 流动云层 + 地平线光晕），材质 `Art/Materials/Sky/hell_sky.mat`，由 `Atmo_Hell.asset` 的 `skybox` 字段引用。
+- 熔岩地裂：`Art/Shaders/Lava.shader`（世界坐标 fbm 流动亮缝），地面条带 Prefab `Modules/Hell/LavaCracks_Hell`。
+- 远景剪影：`Art/Shaders/Silhouette.shader` + `Modules/Hell/Skyline_Hell`（哥特座堂剪影 + 三段收分尖峰）。
+- 左侧巨门与岩堆：`Modules/Hell/Gate_Hell`、`Rocks_Hell_A/B/C`、`LavaCracks_Small`（备用，场景暂未放置）。
+- 后处理：`Scripts/Rendering/CinematicPost.cs` + `Art/Shaders/HellPostFx.shader`（柔和泛光、ACES、调色、暗角），仅挂在 `01_Hell` 主相机上，材质 `Art/Materials/VFX/hell_postfx.mat`。
+- 调整入口：材质参数在 `Scripts/Editor/SceneDesign/MaterialLibrary.cs`；灯光/后处理参数在 `HellLevelBuilder.cs`；地狱关氛围在 `DataAssetBuilder.cs` 的 `BuildAtmospheres()`；场景件在 `HellSceneryBuilder.cs`。
+
+## 五、想改内容 / 重新生成
+
+- 改文字、旗标、交互半径：`Assets/_Project/Data/Interactables/*.asset`
+- 改关卡标题、出生点、氛围：`Assets/_Project/Data/Levels/*.asset`、`Data/Atmosphere/*.asset`
+- 改区域几何：`Assets/_Project/Scripts/Editor/SceneDesign/AreaPrefabBuilder.cs`
+- 改地狱场景件：`.../HellSceneryBuilder.cs`
+- 改摆放 / 灯光 / 检查点：`.../HellLevelBuilder.cs`、`MortalLevelBuilder.cs`、`CelestialLevelBuilder.cs`
+- 快速切换场景：菜单 `SceneDesign → 打开关卡场景 → Boot / 01_Hell / 02_Mortal / 03_Celestial`
+- 一键重建（会重写 Data / Prefab / 场景）：
+  菜单 `SceneDesign → Build All (Materials + Data + Prefabs + Scenes)`
+  菜单 `SceneDesign → Build Windows Player (Greybox)`
+  菜单 `SceneDesign → Export Unity Package (Assets 全量)`
+- 命令行一键导出全部（重建 + 打包 + UnityPackage）：
+  ```
+  Unity.exe -batchmode -nographics -projectPath <工程路径> ^
+    -executeMethod ShengNv.EditorTools.ExportTool.ExportAll -quit -logFile Logs/export_all.log
+  ```
+- 架构规则、目录命名、锚点表见 `DesignDocs/资源架构规范.md`；场景尺寸与路线见 `DesignDocs/圣女_场景设计.md`。
+
+## 六、当前边界（灰盒阶段）
+
+正式角色模型、动作、战斗、敌人 AI、音频均未接入；场景为灰盒体量占位；进度只存内存，尚未做存档。
