@@ -1,12 +1,12 @@
 # 圣女：灰烬天阶 — 场景灰盒导出包说明
 
-导出时间：2026-12-23（地狱关写实化 + 暗红电影感 + 空间放大 + 场景切换菜单）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+导出时间：2026-12-24（地狱关曲折主街与上下坡 + 写实化 + 暗红电影感）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 ## 一、包里有什么
 
 | 文件 | 用途 | 给谁 |
 |---|---|---|
-| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、104 个 Prefab、35 个数据资产、67 个材质、5 个 Shader、9 张程序化贴图、2 个尖峰网格、14 个运行时脚本 + 17 个编辑器脚本（共 257 个资源文件） | 要打开工程继续做的队员 |
+| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、104 个 Prefab、35 个数据资产、67 个材质、5 个 Shader、9 张程序化贴图、2 个尖峰网格、14 个运行时脚本 + 18 个编辑器脚本（共 258 个资源文件） | 要打开工程继续做的队员 |
 | `ShengNvGreybox_Windows_x64.zip` | 可直接运行的 Windows 64 位灰盒程序（解压后运行 `ShengNvGreybox.exe`） | 只想试玩/看流程的人 |
 | `DesignDocs.zip` | 设计文档：场景设计（含 12.5 地狱关写实化记录）、资源架构规范、资源架构图 | 所有人 |
 
@@ -42,10 +42,14 @@
 
 人间、天界两关仍是纯色灰盒占位；地狱关单独升级为「参考图的暗红电影感」：
 
-**1. 空间放大**
-- 火刑场：30×30m → **46×46m**，墙高 7.5m，南北走廊净宽 10m、长 12m。
-- 居住区街道：宽 8m → **12m**，广场 14×14m → **24×20m**，两侧民居随之外移。
-- 旧教堂前院：20m → **26m**；街道及其后的区域整体北移 10m，出生点在火刑场南端 (0, 0.1, -13)。
+**1. 曲折主街与上下坡（本次更新）**
+- 主街不再是直线，改为 S 形折转路线 + 多段坡道（由 `Scripts/Editor/SceneDesign/HellRouteBuilder.cs` 生成 `Street_Hell`）：
+  入口小院(y0) → 东向石坡上行(0→3.0，9.5°) → 东侧高台广场(y3.0) → 东侧下行坡(3.0→0.8) → 东转角平台(y0.8)
+  → 西向横街上坡(0.8→2.8) → 横街中段平台(y2.8) → 西向横街下坡(2.8→0.8) → 西侧转角平台(y0.8)
+  → 西侧上行坡(0.8→2.6) → 西北转角平台(y2.6) → 终点长坡下行(2.6→0) → 圣门前小院(y0) → 旧教堂前院/旧教堂。
+- 各段两侧连续石墙（带压顶石）封闭，台地/坡道为实心几何 + 斜坡碰撞；29 栋 `House_Hell_A~D` 沿各段墙外布置（广场上的民居落在 y=3.0 台面），广场中心新增残破圣女像。
+- 检查点 8 个（火刑场起点 / 居住区入口 / 东侧广场 / 升降横街 / 西侧转角 / 圣门前 / 旧教堂前厅 / Boss场地入口）；亡魂 NPC 与锁链移至东侧高台广场；火盆 18 个（12 个带点光）与 8 盏路段主灯随台面高度抬升。远景中景岩柱外移至 x ±60..80 避让街区。
+- 尺寸保持：火刑场 46×46m（墙高 7.5m，北走廊净宽 10m、长 12m）；旧教堂前院 26m 宽；旧教堂位置未变；人间/天界关卡未受影响。
 
 **2. 程序化写实贴图 + 三向投影受光**
 - `Scripts/Editor/SceneDesign/ProceduralTextureBuilder.cs` 生成 9 张可平铺 PNG 到 `Art/Textures/Generated/`：玄武岩地面、条石墙、教堂石、岩石、炭化木、石板瓦、灰烬、巨门石、粒子柔边。
@@ -72,6 +76,7 @@
 - 改关卡标题、出生点、氛围：`Assets/_Project/Data/Levels/*.asset`、`Data/Atmosphere/*.asset`
 - 改区域几何：`Assets/_Project/Scripts/Editor/SceneDesign/AreaPrefabBuilder.cs`
 - 改地狱场景件 / 贴图：`.../HellSceneryBuilder.cs`、`.../ProceduralTextureBuilder.cs`
+- 改地狱曲折主街（路线/坡道/墙/民居摆放）：`.../HellRouteBuilder.cs`；检查点/灯光/交互摆放：`.../HellLevelBuilder.cs`
 - 改摆放 / 灯光 / 检查点：`.../HellLevelBuilder.cs`、`MortalLevelBuilder.cs`、`CelestialLevelBuilder.cs`
 - 快速切换场景：菜单 `SceneDesign → 打开关卡场景 → Boot / 01_Hell / 02_Mortal / 03_Celestial`
 - 一键重建（会重写贴图 / Materials / Data / Prefabs / 场景）：
