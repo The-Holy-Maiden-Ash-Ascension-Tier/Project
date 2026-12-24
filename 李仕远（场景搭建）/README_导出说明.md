@@ -1,14 +1,14 @@
 # 圣女：灰烬天阶 — 场景灰盒导出包说明
 
-导出时间：2026-12-24（地狱关曲折主街 + 战斗空间放大 + Boss 房只留 Boss 并放大到 36×40 + 小怪/精英位置占位 + 写实化 + 暗红电影感 + 视觉调参：血月天幕/压暗高对比/红雾火光/石墙贴图更硬朗）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+导出时间：2026-12-24（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 ## 一、包里有什么
 
 | 文件 | 用途 | 给谁 |
 |---|---|---|
-| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、118 个 Prefab（含 4 个敌人占位 Prefab）、35 个数据资产、83 个材质、6 个 Shader、9 张程序化贴图、2 个尖峰网格、16 个运行时脚本 + 18 个编辑器脚本（共 291 个资源文件） | 要打开工程继续做的队员 |
+| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、132 个 Prefab（含 4 个敌人占位 Prefab）、35 个数据资产、106 个材质、7 个 Shader、14 张程序化贴图、4 个程序化网格、16 个运行时脚本 + 21 个编辑器脚本（共 339 个资源文件） | 要打开工程继续做的队员 |
 | `ShengNvGreybox_Windows_x64.zip` | 可直接运行的 Windows 64 位灰盒程序（解压后运行 `ShengNvGreybox.exe`） | 只想试玩/看流程的人 |
-| `DesignDocs.zip` | 设计文档：场景设计（含 12.5 地狱关写实化、12.6 曲折主街、12.7 战斗空间与敌人占位、12.9 视觉调参、12.10 墙面火把、12.11 动态硫磺火口、12.12 动态岩浆/墙淌熔岩、12.13 整体提亮、12.14 装饰物件）、资源架构规范、资源架构图 | 所有人 |
+| `DesignDocs.zip` | 设计文档：场景设计（含 12.5–12.14 地狱关写实化/曲折主街/战斗空间/敌人占位/视觉调参/火把/硫磺火/动态岩浆/提亮/装饰物件、**13 人间关写实化**）、资源架构规范、资源架构图 | 所有人 |
 
 ## 二、队员怎么导入 Unity 工程
 
@@ -85,12 +85,66 @@
 - 动态岩浆（12.12）：地面熔岩簇 `LavaCluster_0..9` 共 10 处（复用 `LavaCracks_Small`，`ShengNv/Lava` 流速 0.11）+ 墙上下淌熔岩 `Prop_LavaFall` 共 10 处（火刑场北/东墙、东广场北墙、东转角北墙、横街中段北墙、西转角西墙、西北转角西墙、圣门前西墙、Boss 房东/西墙；新着色器 `ShengNv/WallLava`）。**立体感**：墙面为「外层岩流 + 内层更亮更快的亮核（`hell_wall_lava_core`）+ 5 个凸出墙面的熔岩鼓包（`lava_glow`）+ 挂壁岩块 + 顶部滴落熔滴 / 上升火星 / 热汽粒子」，墙脚为「贴地熔池 + 立体熔岩丘 + 飞溅块」；地面熔岩加了发光熔核/熔丘、焦黑岩块与上升火星（`LavaCracks_Hell` 每熔池 1 熔丘 + 1 鼓包 + 1 岩块，`LavaCracks_Small` 4 熔核 + 3 岩块）。**落差与速度**：墙淌落差整体加大（2.8–11.3m，Boss 房东西墙 9.7m / 11.3m、火刑场 7.1–7.2m），流速 `_FlowSpeed` 0.55→0.95（内层 1.25）。每处配 `L_LavaFall_0..9` 暖橙点光 (1,0.42,0.14)/1.35/8m + `FireFlicker` 慢闪。分布刻意不均匀：成片集中在东广场 / 横街中段 / Boss 房，石坡、上行坡、旧教堂前院与传送门区留白。参数在 `MaterialLibrary.HellWallLava / HellWallLavaCore / LavaGlow`、`HellSceneryBuilder.BuildLavaFall / BuildLava`、`HellLevelBuilder.cs` 的 `lavaClusterList` / `lavaFallList`。
 - 调整入口：材质/天空盒参数在 `MaterialLibrary.cs`；灯光与后处理参数在 `HellLevelBuilder.cs`；地狱关氛围在 `DataAssetBuilder.cs` 的 `BuildAtmospheres()`；场景件与贴图在 `HellSceneryBuilder.cs`、`ProceduralTextureBuilder.cs`。
 
-## 五、想改内容 / 重新生成
+## 五、人间关写实化（本次更新，仅 02_Mortal）
+
+参考图「Medieval-Town-Names.webp」（蓝灰暮色 + 地平线金色云缝 + 陡坡半木构民居 + 层叠尖顶与教堂钟塔 + 暖黄窗光/街灯/炊烟/暗色针叶林）。**路线、检查点、交互物/NPC/Boss/传送门坐标、旧教堂废墟/火刑场/孤儿院/新大教堂几何体量全部不变**；地狱关与天界关不受影响。首版按参考图做暮色夜景，14:5x 按用户"光线太暗、应该阳光明媚"把天空/氛围/灯光/后处理改为晴朗白天（见第 5 点）。
+
+**1. 程序化贴图（9 → 14 张，`ProceduralTextureBuilder.cs`）**
+- 新增 `tex_cobble`（鹅卵石石板路 + 石缝青苔）、`tex_plaster`（斑驳灰泥 + 雨痕 + 剥落补丁 + 裂纹）、`tex_timber`（暖棕老橡木 + 木节 + 干裂 + 板缝）、`tex_stone_mortal`（暖灰方石 + 灰缝 + 雨渍 + 青苔 + 倒角）、`tex_foliage`（团簇枝叶）。
+
+**2. 材质（`MaterialLibrary.cs`，83 → 97 个）**
+- 人间相关材质全部从纯色换成 `ShengNv/LitTriplanar` 贴图材质：石板路（`_Wetness` 0.35 潮湿反光）、灰泥墙、城镇石墙、废墟墙、蓝灰石板瓦、木料、草地、孤儿院墙、大教堂石材、废墟石；`WindowMortalLit` 发光加强到 2.4。
+- 新增 `MortalTimber`（深色梁木）、`MortalStoneTrim`（石作线脚）、`MortalDoorWood`、`MortalFoliage` / `MortalFoliageFar`（近/远景树冠）、`MortalBark`、`MortalIron`、`MortalRoofFar`、`WindowMortalDim`（暗一档窗光）、`MortalLampGlass`（灯笼玻璃自发光）、`MortalSkybox`、`MortalPostFx`、`FxChimneySmoke`、`FxMortalMist`。
+
+**3. 半木构民居重建（`MortalHouseBuilder.cs`，6 个 Prefab，名称与占地不变）**
+- `House_Mortal_A/B/C/D`（10×8）、`PlazaBuilding_Mortal_W/E`（14×7）：石砌底层（勒脚 + 转角石 + 木门/门阶/过梁 + 铁栅格窗）+ 向街悬挑 0.22m 的灰泥上层 + 半木构立面（立柱/底梁/腰梁/顶梁 + 4 根斜撑）+ 两排暖黄格窗（约 82% 亮灯，带木窗框/中梃/石窗台）+ 陡坡石板瓦屋顶（檐口朝街 / 山墙朝街各两款，带封檐板、山墙木构、阁楼小窗）+ 石烟囱与粒子炊烟。新增阁楼三棱柱网格 `MortalGable.asset`。
+
+**4. 人间场景件（`MortalSceneryBuilder.cs` → `Prefabs/Modules/Mortal/`）**
+- `MortalSkyline`：**教堂钟塔** (25,0,170)（塔身 + 钟室 + 暖光大高窗 + 四棱锥尖顶 + 十字架，约 47m）+ 侧翼钟楼 (-27,0,184) + 远北 5 座塔楼 + 37 栋远景山墙民居（带亮窗与烟囱）+ 48 株针叶林 + 远景地面（全在可行走区之外、无碰撞）。
+- `Prop_MortalStreetLamp`：石基座 + 锻铁灯杆 + 卷臂 + 四角灯笼；场景 19 盏 + 点光 `L_Lamp_0..18`（暖黄 (1.0,0.64,0.34)、1.5–1.9、12–15m）。
+- `Prop_MortalTree_A`（阔叶）/ `Prop_MortalTree_B`（针叶）：场景 11 棵（小广场 2、孤儿院 2、火刑场 3、旧教堂废墟 2、大教堂前院大道 2）。
+- `Prop_FirewoodStack`（柴堆）/ `Prop_HandCart`（木板车）/ `Prop_MortalBarrels`（木桶箱笼堆）：场景 19 个，成簇贴街边墙脚，避开房门/街灯/交互点。
+- `FX_MortalMist`（`Prefabs/VFX/`）：街巷薄雾 5 处（小广场 / 主街中段 / 火刑场 / 孤儿院 / 大教堂前院大道）。
+- 旧道具升级（名称不变）：`Prop_Well`（井架 + 坡顶 + 吊桶）、`Prop_Stall_Red/Cloth`（四柱木棚 + 柜台 + 斜棚 + 货物）、`Prop_NoticeBoard`（双柱 + 小坡顶）、`Prop_LaundryLine`（木柱）。
+
+**5. 天幕、灯光与后处理（`MortalLevelBuilder.cs` / `DataAssetBuilder.cs`；14:5x 已改为晴朗白天）**
+- 天空盒 `Art/Shaders/MortalSkybox.shader`（`ShengNv/MortalSkybox`）：**日间蓝天白云**——天顶 (0.16,0.36,0.72) → 中层 (0.40,0.62,0.88) → 地平线 (0.74,0.84,0.92)，太阳在北偏东上空 46°（`_SunDir` 0.35,0.72,0.60；`_SunColor` 1,0.96,0.86；`_SunSize` 8），白云冷灰阴影 `_CloudDark` (0.50,0.56,0.66)、覆盖 0.40、对比 2.0，曝光 1.06，无星光（初版暮色蓝灰夜景参数已替换）；材质 `Art/Materials/Sky/mortal_sky.mat`，由 `Atmo_Mortal.skybox` 引用。
+- `Atmo_Mortal`：环境光 **(0.48,0.54,0.64)**、雾 **(0.60,0.72,0.86)/0.0032**（淡蓝薄雾）、相机背景 (0.52,0.68,0.88)。
+- 方向光：高角度暖白日光 `Euler(46,210,0)` (1.0,0.95,0.82) 强度 **1.25** 带软阴影 + 冷蓝天光补光 `Euler(30,45,0)` (0.55,0.68,0.90) 强度 **0.22** 无阴影（初版暮色暖橙夕照 0.95/冷补 0.28 已替换）。
+- 点光：室外生活灯减弱（面包店 1.0 / 旗匠铺 0.9 / 广场 0.9 / 主街 0.6 / 孤儿院 0.8）；室内保持明亮（档案库 1.4、侧室 1.3、前厅 1.0、中殿 1.15/1.25、祭坛 1.35，暖白）；废墟/火刑场为柔和天光 (0.72,0.80,0.94)/0.7、0.8；19 盏街灯点光降至 0.36 倍（0.54–0.68）作白天点缀（灯笼玻璃仍自发光）。
+- 后处理 `CinematicPost` + `Art/Materials/VFX/mortal_postfx.mat`：threshold **1.0** / intensity **0.55** / spread 0.9 / exposure **1.0** / saturation 1.08 / contrast 1.06 / tint (1.02,1.0,0.96) / vignette **0.26**。
+- 薄雾 `FxMortalMist`：颜色 (0.76,0.84,0.94,0.07)。
+
+**6. 调整入口**
+- 贴图：`ProceduralTextureBuilder.cs`；材质/天空盒：`MaterialLibrary.cs`；民居：`MortalHouseBuilder.cs`；场景件：`MortalSceneryBuilder.cs`；灯光/后处理/摆位：`MortalLevelBuilder.cs`；人间氛围：`DataAssetBuilder.cs` 的 `BuildAtmospheres()`；天幕：`Art/Shaders/MortalSkybox.shader`。
+
+**7. 布局修复（15:1x）**
+- **旧档案库归位**：`Street_Mortal` 里 `Archive_Room` 实例从局部 (0,0,0) 改到 (0,0,40)，档案库世界范围变为 x -18.3..-9.3、z 109.3..119.7，东墙门洞正对西侧支巷（z 113..116）；`NPC_clerk`、`封圣仪式残卷`、`被篡改的供词`、`旧档案库门口` 检查点现在都在室内/巷口（原先档案库落在 z 29..40，NPC 与文献悬在场景外）。
+- **新大教堂整体北移 16m**：`Cathedral_Front/SideRoom` 锚点 202→218、`Cathedral_Nave` 210→226、`Cathedral_Tower` 205→221、`Cathedral_SealDoor` 250→266；主教/圣女？Boss、天界印、传送门、两件侧室文献、5 盏室内灯与“新大教堂前厅”检查点同步 +16m；远北 5 塔/远北民居/北林带同步北移。
+- **孤儿院→新大教堂前院大道**：`Link_OrphanageToCathedral` 重建为 14m 宽 × 18.4m 长石板前院（x ±7，z 198..216.4），两侧 3.4m 矮石墙 + 压顶 + 勒脚 + 每侧 5 根壁柱；孤儿院北墙重封（补西侧缺口、东段收到 x 7..10.3），院门开口 x 1..7（6m）+ 石门柱；大教堂正门开口 6m→9m、台阶 16m→18m；前院大道新增 2 盏街灯、2 棵树、2 个道具、1 处薄雾。
+
+**8. 新大教堂建筑改造（15:3x，参考「巴洛克三穹顶钟楼外观 + 哥特束柱肋拱室内」）**
+- 新增 `Scripts/Editor/SceneDesign/MortalCathedralBuilder.cs`（`AreaPrefabBuilder.BuildCathedralModules` 委托调用）重建 5 个新大教堂 Prefab：名称、锚点、可行走体量与碰撞、Boss/道具/传送门/检查点坐标均不变。新材质 8 个：`CathedralWarmStone`（暖砂岩）、`CathedralWarmTrim`（浅色石作线脚）、`CathedralInteriorStone`、`CathedralVaultPlaster`（暖赭拱顶）、`CathedralDome`（深灰蓝穹顶）、`CathedralGold`（金饰/十字架/烛台）、`CathedralWood`（橡木）、`StainedCathedral`（蓝白高侧彩窗）。
+- **外观**：`Cathedral_Front` 立面加巨柱式壁柱（x ±8.4/±11.3，柱础/柱头/凹槽）、横贯主檐部与双层檐口、13.6m 宽三角山花 + 金徽 + 十字架（顶高约 18m）；拱形大门 4 根圆柱 + 门楣檐部 + 弧形山花 + 金徽 + 9 块半圆拱券石 + 两扇内开橡木门；立面 2 扇尖拱彩窗；前厅室内加地坪石带/壁柱/天花横梁/侧室门套/两扇小彩窗。`Cathedral_Tower` 改为**三座穹顶钟楼**：中央塔（塔身 6×8.6m + 钟室 4.8×5m 四面拱形钟窗含金钟 + 鼓座 + 穹顶 5.4×4.8m + 采光亭 + 十字架，顶高约 40.4m）与东西两座侧塔（±9.6，顶高约 34.2m），从前厅屋顶 y=12.4 起、纯装饰无碰撞。
+- **室内**：`Column_Cathedral` 改束柱（柱础 + 主柱身 + 4 附柱 + 柱头 + 柱顶石，高约 11m）；`Cathedral_Nave` 加 6 道横向尖拱、每侧 6 跨拱廊尖拱、6 开间肋架拱顶（24 条对角肋 + 拱顶石 + 侧廊横肋 + 脊肋）、每侧 5 扇高侧尖拱彩窗 + 5 扇侧廊窗、壁柱与石带、白色挂旗；圣坛区加台阶、祭坛顶板/金色前饰板/金十字/6 支烛台、玫瑰窗金框 + 尖拱山花、两翼金色祭坛屏；`Pew_Cathedral` 改橡木长椅；`SideRoom` 与 `SealDoor` 同步暖材质与金饰。
+- **室内灯光**：`L_Narthex/L_Nave_1/L_Nave_2/L_Altar` 改暖烛光，新增 `L_AltarCandles`、`L_NaveCandle_W/E`、门廊 `L_Facade_L/R`。
+
+**9. 破败氛围：灰冷阴霾 + 希望渺茫的微光（15:5x）**
+- 天空盒 `MortalSkybox` 改阴云压顶：天顶 (0.17,0.21,0.28)、中层 (0.36,0.41,0.48)、地平线 (0.58,0.62,0.65)；太阳压低 `_SunDir` (0.30,0.42,0.86)、云缝微弱暖光 `_GlowColor` (0.92,0.85,0.72)；云 `_CloudDark` (0.25,0.28,0.34)、覆盖 0.50、对比 1.7、曝光 0.96。
+- `Atmo_Mortal`：环境光 (0.40,0.44,0.50)、灰白雾 (0.56,0.60,0.64)/0.0060、相机背景 (0.50,0.54,0.58)。
+- 方向光：惨淡低角度日光 0.82 (1.0,0.93,0.80) `Euler(25,199,0)` 带阴影 + 冷灰补光 0.30 (0.50,0.56,0.66)；室内/街灯/门廊暖光保持不变。
+- 后处理：threshold 0.98 / intensity 0.60 / exposure 0.98 / **saturation 0.82** / contrast 1.08 / tint (0.97,0.99,1.04) 偏冷 / vignette 0.38。
+- 材质整体去饱和做旧（石板路/灰泥/石墙/屋顶/木/草/树冠/线脚等）。
+- 民居破败化：上层窗约 16%、底层约 22% 改钉木板破窗；亮窗比例 56% / 42% / 45%（原 82% / 70% / 80%）；加墙皮剥落补丁、墙根水渍、约 2/3 房屋攀墙藤蔓。
+- 新增破败场景件：`Prop_DeadTree_A/B`（枯树/断桩倒木，6 棵）、`Prop_MortalRubble_A/B`（瓦砾堆/塌落屋面板，12 处）、`Prop_WeedPatch`（枯草丛，17 处）、`FX_MortalDust`（飘尘，5 处，新材质 `FxMortalDust`）；`FxMortalMist` 改灰。
+
+## 六、想改内容 / 重新生成
 
 - 改文字、旗标、交互半径：`Assets/_Project/Data/Interactables/*.asset`
 - 改关卡标题、出生点、氛围：`Assets/_Project/Data/Levels/*.asset`、`Data/Atmosphere/*.asset`
 - 改区域几何：`Assets/_Project/Scripts/Editor/SceneDesign/AreaPrefabBuilder.cs`
 - 改地狱场景件 / 贴图：`.../HellSceneryBuilder.cs`、`.../ProceduralTextureBuilder.cs`
+- 改人间民居 / 场景件 / 贴图：`.../MortalHouseBuilder.cs`、`.../MortalSceneryBuilder.cs`、`.../ProceduralTextureBuilder.cs`
 - 改地狱曲折主街（路线/坡道/墙/民居摆放）：`.../HellRouteBuilder.cs`；检查点/灯光/交互摆放：`.../HellLevelBuilder.cs`
 - 改摆放 / 灯光 / 检查点：`.../HellLevelBuilder.cs`、`MortalLevelBuilder.cs`、`CelestialLevelBuilder.cs`
 - 快速切换场景：菜单 `SceneDesign → 打开关卡场景 → Boot / 01_Hell / 02_Mortal / 03_Celestial`
@@ -103,10 +157,11 @@
   Unity.exe -batchmode -nographics -projectPath <工程路径> ^
     -executeMethod ShengNv.EditorTools.ExportTool.ExportAll -quit -logFile Logs/export_all.log
   ```
-- 架构规则、目录命名、锚点表见 `DesignDocs/资源架构规范.md`；场景尺寸与路线见 `DesignDocs/圣女_场景设计.md`（12.5 节为地狱关写实化参数，12.9 节为视觉调参记录）。
+- 架构规则、目录命名、锚点表见 `DesignDocs/资源架构规范.md`；场景尺寸与路线见 `DesignDocs/圣女_场景设计.md`（12.5–12.14 地狱关写实化，13 人间关写实化）。
 
-## 六、当前边界
+## 七、当前边界
 
 - 正式角色模型、动作、战斗、敌人 AI、音频均未接入；玩家与 NPC/Boss 仍是胶囊/方块占位，拾取物是发光小方块；路上的小怪/精英目前只是 `Prefabs/Enemies/` 的占位物体（`EnemyPlaceholder`），不会移动或攻击。
-- 只有地狱关做了写实化、战斗空间放大与敌人占位；人间、天界仍为灰盒体量。
+- 地狱关与人间关已做写实化（地狱：血月暗红熔岩；人间：蓝灰暮色中世纪城镇）；天界关仍为灰盒体量。
+- 人间关新建筑/场景件由生成器重建，不要手工改 `House_Mortal_*` 或 `Prefabs/Modules/Mortal/*`（重跑 Build All 会覆盖）。
 - 进度只存内存，尚未做存档。
