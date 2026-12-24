@@ -2,13 +2,13 @@
 
 > **范围说明**：本包**只包含我负责的角色 / 物品 / 背包 UI 部分**（`Assets/Items`、`Assets/Configs`、`Assets/Resources`），**不含 `Assets/_Project`**（场景、地形、Prefab、材质、战斗 / 流程脚本等）。导入时只会写入我这三个目录，**不会覆盖别人更新的地形或场景文件**。
 
-本文件夹只有 `圣女灰烬天阶_物品与UI_甘洋宾.unitypackage`（约 0.26MB）和本说明。包内 61 个文件 / 13 个文件夹 = 74 个条目，保留全部 `.meta` 与 GUID：
+本文件夹只有 `圣女灰烬天阶_物品与UI_甘洋宾.unitypackage`（约 0.61MB）和本说明。包内 74 个文件 / 13 个文件夹 = 87 个条目，保留全部 `.meta` 与 GUID：
 
 | 目录 | 内容 |
 |---|---|
 | `Assets/Items/`（14 文件） | 角色 / 物品系统代码：`Core/`（`GameManager`、`IGameManager`）、`Managers/`（Config / Item / Inventory / Equipment / Character / UI 六个子管理器）、`Domain/`（`ItemInstance`、`ItemView`、`Inventory`、`EquipmentSlots`、`StatCalculator`）、`UI/InventoryPanel.cs` |
 | `Assets/Configs/`（28 文件） | `Csv/`（11 张 UTF-8 CSV + `manifest.json`）、`Editor/ConfigImporter.cs`、`Scripts/`（`ConfigData`、`ConfigDb`、`ConfigCsv`、`ConfigTableSO` + 11 个 `XxxTableSO`） |
-| `Assets/Resources/`（19 文件） | `Configs/`（11 个 SO 资产）、`ItemIcons/`（8 张物品图标：5 武器 + 兜帽 / 皮甲 / 皮靴） |
+| `Assets/Resources/`（32 文件） | `Configs/`（11 个 SO 资产）、`ItemIcons/`（21 张物品图标：5 武器 + 4 部位 × 4 甲类 = 16 防具） |
 
 ## 环境与导入方式
 
@@ -51,11 +51,11 @@
 
 ## 物品图标（`Assets/Resources/ItemIcons/`）
 
-- 8 张 160×160 透明底 PNG（去白底、内容区 140 居中），品质不做区分（同系列共用一张）：
-  - 武器：`icon_wpn_sword`（剑）、`icon_wpn_axe`（战斧）、`icon_wpn_hammer`（战锤）、`icon_wpn_bow`（弓箭）、`icon_wpn_crossbow`（十字弩）；
-  - 防具：`icon_arm_head_cloth`（布兜帽）、`icon_arm_chest_leather`（皮甲）、`icon_arm_boots_leather`（皮靴）。
-- 映射在 `Domain/ItemView.cs`：`WeaponIconName`（按 `weaponType`）→ `EquipIconName`（Head+Cloth / Chest+Leather / Boots+Leather）→ `IconName(defId)`。
-- `InventoryPanel.DrawIcon`：有图的物品直接把图标画在纸面上（**不画底座方框**，只叠一层淡投影）；其余防具、饰品与缺图时回退到原来的「底座 + 占位汉字（盔 / 铠 / 腿 / 靴 / 饰）」。
+- 21 张 160×160 透明底 PNG（去白底、内容区 140 居中），品质不做区分（同系列共用一张）：
+  - 武器（5）：`icon_wpn_sword`（剑）、`icon_wpn_axe`（战斧）、`icon_wpn_hammer`（战锤）、`icon_wpn_bow`（弓箭）、`icon_wpn_crossbow`（十字弩）；
+  - 防具（16，部位 × 甲类）：`icon_arm_{head,chest,legs,boots}_{cloth,leather,mail,plate}`（头 / 胸 / 腿 / 脚 × 布 / 皮 / 锁 / 板，每个组合一张）。
+- 映射在 `Domain/ItemView.cs`：`WeaponIconName`（按 `weaponType`）→ `EquipIconName`（按 `slot` × `armorType`）→ `IconName(defId)`；21 张图对应 110 件装备里的 105 件。
+- `InventoryPanel.DrawIcon`：有图的物品直接把图标画在纸面上（**不画底座方框**，只叠一层淡投影）；目前只剩 5 件饰品无图，回退到原来的「底座 + 占位汉字（饰）」。
 - 图标来源为 `图片资源/` 下的原图，去底后裁切缩小生成；改图后覆盖同名 PNG 即可，`.meta` 保持不变。
 
 ## 配置表（改数值只动这里）
@@ -77,6 +77,6 @@ Manager of Managers：
 
 ## 当前边界 / 演示数据
 
-- `GameManager.SeedStarterKit()` 为演示开局直接塞入：已穿「长剑·普通」+ 6 件示例防具 / 饰品 + **全部 25 把武器各 1 把**（合计约 92 / 60，负重条会满格变橙，属故意无视负重注入；正式版删掉 `foreach (var defId in ConfigDb.Weapons.Keys)` 那段即可）。超重状态下「装备 / 卸下」会提示负重不足，丢到 60 以下即恢复。
+- `GameManager.SeedStarterKit()` 为演示开局直接塞入：已穿「长剑·普通」+ 5 件示例防具（布裤 / 皮护腿 / 锁甲护腿 / 板甲护腿 / 皮靴，均普通，合计 14.9 / 60）。约定：每导入一类新图标就把 `kit` 换成该类物品（清掉上一类），方便进游戏直接看效果；正式版删掉 `kit` 那段即可。当前背包里没有武器（武器已穿在身上），超重演示数据已移除。
 - 场景按 `E` 拾取目前只写队友的 `GameSession.Collected` 并弹 Toast，**尚未接入 `InventoryManager`**；掉落表尚未接入战斗结算。
 - 本包**不含**战斗 / Boss / 流程 / 存档脚本（在 `黄梓镰（动作）/` 与小组整合包里），也不含任何场景资源（在 `李仕远（场景搭建）/` 与 `项目文件夹/` 里）；角色 / 物品系统自身不写存档。
