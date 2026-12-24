@@ -2,7 +2,7 @@
 
 > **范围说明**：本包**只包含我负责的角色 / 物品 / 背包 UI 部分**（`Assets/Items`、`Assets/Configs`、`Assets/Resources`），**不含 `Assets/_Project`**（场景、地形、Prefab、材质、战斗 / 流程脚本等）。导入时只会写入我这三个目录，**不会覆盖别人更新的地形或场景文件**。
 
-本文件夹只有 `圣女灰烬天阶_完整工程_甘洋宾.unitypackage`（约 0.26MB）和本说明。包内 61 个文件 / 13 个文件夹 = 74 个条目，保留全部 `.meta` 与 GUID：
+本文件夹只有 `圣女灰烬天阶_物品与UI_甘洋宾.unitypackage`（约 0.26MB）和本说明。包内 61 个文件 / 13 个文件夹 = 74 个条目，保留全部 `.meta` 与 GUID：
 
 | 目录 | 内容 |
 |---|---|
@@ -13,7 +13,7 @@
 ## 环境与导入方式
 
 1. 引擎：**Unity 2022.3.62f3c1**，**Built-in RP**，色彩空间 **Linear**（若工程已按场景包设置好则无需再改）。
-2. 打开已有工程（已导入场景 / 战斗脚本的工程），菜单 `Assets → Import Package → Custom Package...`，选 `圣女灰烬天阶_完整工程_甘洋宾.unitypackage`，弹窗里**全选导入**。
+2. 打开已有工程（已导入场景 / 战斗脚本的工程），菜单 `Assets → Import Package → Custom Package...`，选 `圣女灰烬天阶_物品与UI_甘洋宾.unitypackage`，弹窗里**全选导入**。
    - 只会写入 `Assets/Items`、`Assets/Configs`、`Assets/Resources`，**不会触碰 `Assets/_Project` 下的任何文件**；按相同路径与 GUID 覆盖更新，不会产生重复资源。
 3. 若工程里还没有场景，需另外导入场景包（`李仕远（场景搭建）/` 或 `项目文件夹/` 的小组整合包）；Build Settings 场景顺序：`Boot.unity` → `01_Hell.unity` → `02_Mortal.unity` → `03_Celestial.unity`。
 4. 打开 `Boot.unity` 点 Play → 点「开始游戏」→ 按 `Tab` 打开背包。
