@@ -1,0 +1,6 @@
+﻿quality,name,statFactor,affixCount,enhanceMax,socketMax,priceFactor,gearLevel
+Common,普通,1,0,3,0,1,1
+Fine,精良,1.25,0,6,0,1.5,2
+Rare,稀有,1.6,1,9,1,2.5,3
+Epic,史诗,2.1,2,12,1,4,4
+Legendary,传说,2.8,3,15,2,6.5,5

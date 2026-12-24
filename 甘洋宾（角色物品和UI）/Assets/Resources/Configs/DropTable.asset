@@ -1,0 +1,582 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fc5afabe0a25cd49a4a07f5b32b6aa7, type: 3}
+  m_Name: DropTable
+  m_EditorClassIdentifier: Assembly-CSharp::DropTableSO
+  version: v1
+  exportedAt: 2026-12-24T01:44:32+08:00
+  items:
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_head_cloth_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_head_leather_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_head_mail_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_head_plate_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_chest_cloth_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_chest_leather_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_chest_mail_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_chest_plate_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_legs_cloth_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_legs_leather_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_legs_mail_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_legs_plate_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_boots_cloth_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_boots_leather_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_boots_mail_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_boots_plate_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_acc_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: wpn_sword_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: wpn_axe_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: wpn_hammer_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: wpn_bow_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: wpn_crossbow_common
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_head_cloth_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_head_leather_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_head_mail_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_head_plate_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_chest_cloth_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_chest_leather_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_chest_mail_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_chest_plate_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_legs_cloth_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_legs_leather_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_legs_mail_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_legs_plate_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_boots_cloth_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_boots_leather_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_boots_mail_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_boots_plate_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: itm_acc_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: wpn_sword_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: wpn_axe_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: wpn_hammer_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: wpn_bow_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_normal
+    chance: 0.2
+    itemId: wpn_crossbow_fine
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_head_cloth_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_head_leather_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_head_mail_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_head_plate_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_chest_cloth_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_chest_leather_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_chest_mail_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_chest_plate_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_legs_cloth_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_legs_leather_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_legs_mail_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_legs_plate_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_boots_cloth_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_boots_leather_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_boots_mail_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_boots_plate_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_acc_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: wpn_sword_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: wpn_axe_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: wpn_hammer_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: wpn_bow_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: wpn_crossbow_rare
+    weight: 7
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_head_cloth_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_head_leather_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_head_mail_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_head_plate_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_chest_cloth_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_chest_leather_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_chest_mail_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_chest_plate_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_legs_cloth_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_legs_leather_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_legs_mail_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_legs_plate_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_boots_cloth_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_boots_leather_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_boots_mail_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_boots_plate_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: itm_acc_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: wpn_sword_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: wpn_axe_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: wpn_hammer_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: wpn_bow_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_mob_elite
+    chance: 1
+    itemId: wpn_crossbow_epic
+    weight: 3
+    dropMode: 0
+  - tableId: drop_boss_firekeeper
+    chance: 1
+    itemId: itm_head_mail_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_firekeeper
+    chance: 1
+    itemId: itm_chest_mail_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_firekeeper
+    chance: 1
+    itemId: itm_legs_mail_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_firekeeper
+    chance: 1
+    itemId: itm_boots_mail_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_firekeeper
+    chance: 1
+    itemId: itm_acc_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_firekeeper
+    chance: 1
+    itemId: wpn_axe_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_firekeeper
+    chance: 1
+    itemId: wpn_hammer_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_bishop
+    chance: 1
+    itemId: itm_head_cloth_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_bishop
+    chance: 1
+    itemId: itm_chest_cloth_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_bishop
+    chance: 1
+    itemId: itm_legs_cloth_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_bishop
+    chance: 1
+    itemId: itm_boots_cloth_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_bishop
+    chance: 1
+    itemId: itm_acc_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_bishop
+    chance: 1
+    itemId: wpn_crossbow_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_saint_q
+    chance: 1
+    itemId: itm_head_leather_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_saint_q
+    chance: 1
+    itemId: itm_chest_leather_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_saint_q
+    chance: 1
+    itemId: itm_legs_leather_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_saint_q
+    chance: 1
+    itemId: itm_boots_leather_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_saint_q
+    chance: 1
+    itemId: itm_acc_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_saint_q
+    chance: 1
+    itemId: wpn_sword_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_angel_judgment
+    chance: 1
+    itemId: itm_head_plate_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_angel_judgment
+    chance: 1
+    itemId: itm_chest_plate_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_angel_judgment
+    chance: 1
+    itemId: itm_legs_plate_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_angel_judgment
+    chance: 1
+    itemId: itm_boots_plate_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_angel_judgment
+    chance: 1
+    itemId: itm_acc_legendary
+    weight: 1
+    dropMode: 1
+  - tableId: drop_boss_angel_judgment
+    chance: 1
+    itemId: wpn_bow_legendary
+    weight: 1
+    dropMode: 1
