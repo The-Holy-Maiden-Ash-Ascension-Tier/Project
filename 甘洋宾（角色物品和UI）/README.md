@@ -1,23 +1,29 @@
 # 圣女：灰烬天阶 — 角色、物品与背包 UI（甘洋宾）
 
-完整 Unity 资源包（`.unitypackage` 格式），整合三部分最新内容：
+> **范围说明**：本包**只包含我负责的角色 / 物品 / 背包 UI 部分**（`Assets/Items`、`Assets/Configs`、`Assets/Resources`），**不含 `Assets/_Project`**（场景、地形、Prefab、材质、战斗 / 流程脚本等）。导入时只会写入我这三个目录，**不会覆盖别人更新的地形或场景文件**。
 
-- 场景/关卡（`Assets/_Project`）：李仕远搭建的 4 个场景与全部资源（地狱关写实化、人间关写实化 + 提亮版、巴洛克大教堂、天界关灰盒），以及黄梓镰的战斗 / Boss / 流程 / 存档脚本（29 个）；
-- 角色、武器与装备系统（`Assets/Configs`、`Assets/Items`、`Assets/Resources`，本人负责）。
+本文件夹只有 `圣女灰烬天阶_完整工程_甘洋宾.unitypackage`（约 0.26MB）和本说明。包内 61 个文件 / 13 个文件夹 = 74 个条目，保留全部 `.meta` 与 GUID：
 
-> **整合包**：本文件夹只有 `圣女灰烬天阶_完整工程_甘洋宾.unitypackage`（约 4.4MB）和本说明。包内是 `Assets/` 全量（`Assets/_Project` + `Assets/Items` + `Assets/Configs` + `Assets/Resources`，共 429 个文件 / 68 个文件夹 = 497 个条目，含 8 张物品图标：5 把武器 + 布兜帽 / 皮甲 / 皮靴），保留全部 `.meta` 与 GUID，场景 / Prefab 引用不断。`.unitypackage` 只承载 `Assets/`，不含 `ProjectSettings/`、`Packages/`、配置表 xlsx 与设计文档，所以按下面步骤在已有或新建工程里导入即可。
->
-> 与 `项目文件夹/ShengNv_GroupIntegrated_UnityPackage.unitypackage`（16:40 小组整合包）的关系：场景与战斗脚本完全一致，本包额外更新了背包 UI（加宽列表行、图标随行宽放大、表头排序）与物品图标（新剑图标 + 3 张防具图标）。
+| 目录 | 内容 |
+|---|---|
+| `Assets/Items/`（14 文件） | 角色 / 物品系统代码：`Core/`（`GameManager`、`IGameManager`）、`Managers/`（Config / Item / Inventory / Equipment / Character / UI 六个子管理器）、`Domain/`（`ItemInstance`、`ItemView`、`Inventory`、`EquipmentSlots`、`StatCalculator`）、`UI/InventoryPanel.cs` |
+| `Assets/Configs/`（28 文件） | `Csv/`（11 张 UTF-8 CSV + `manifest.json`）、`Editor/ConfigImporter.cs`、`Scripts/`（`ConfigData`、`ConfigDb`、`ConfigCsv`、`ConfigTableSO` + 11 个 `XxxTableSO`） |
+| `Assets/Resources/`（19 文件） | `Configs/`（11 个 SO 资产）、`ItemIcons/`（8 张物品图标：5 武器 + 兜帽 / 皮甲 / 皮靴） |
 
-## 环境与打开方式
+## 环境与导入方式
 
-1. 用 **Unity 2022.3.62f3c1** 新建一个 3D（**Built-in RP**）空工程（或打开已有工程，如已导入过 `_Project` 的工程）。
-2. **把色彩空间设为 Linear**：`Edit → Project Settings → Player → Other Settings → Color Space = Linear`（否则地狱关着色器/后处理观感不对）。
-3. 菜单 `Assets → Import Package → Custom Package...`，选 `圣女灰烬天阶_完整工程_甘洋宾.unitypackage`，弹窗里**全选导入**。
-4. 把 4 个场景加入 Build Settings（`File → Build Settings`），顺序必须是：`Assets/_Project/Scenes/Boot.unity` → `01_Hell.unity` → `02_Mortal.unity` → `03_Celestial.unity`。
-5. 打开 `Boot.unity` 点 Play → 点「开始游戏」进入地狱关。
-- 无需额外 Package（不依赖 URP / HDRP / Post Processing）；Input Manager 用默认轴即可。
-- 如果工程里之前单独导入过旧版 `_Project` 灰盒包，直接再导入本包会按相同路径与 GUID 覆盖更新，不会产生重复资源。
+1. 引擎：**Unity 2022.3.62f3c1**，**Built-in RP**，色彩空间 **Linear**（若工程已按场景包设置好则无需再改）。
+2. 打开已有工程（已导入场景 / 战斗脚本的工程），菜单 `Assets → Import Package → Custom Package...`，选 `圣女灰烬天阶_完整工程_甘洋宾.unitypackage`，弹窗里**全选导入**。
+   - 只会写入 `Assets/Items`、`Assets/Configs`、`Assets/Resources`，**不会触碰 `Assets/_Project` 下的任何文件**；按相同路径与 GUID 覆盖更新，不会产生重复资源。
+3. 若工程里还没有场景，需另外导入场景包（`李仕远（场景搭建）/` 或 `项目文件夹/` 的小组整合包）；Build Settings 场景顺序：`Boot.unity` → `01_Hell.unity` → `02_Mortal.unity` → `03_Celestial.unity`。
+4. 打开 `Boot.unity` 点 Play → 点「开始游戏」→ 按 `Tab` 打开背包。
+5. 无需额外 Package（不依赖 URP / HDRP / Post Processing）；Input Manager 用默认轴即可。
+
+### 与场景脚本的接入点（本包不含 `_Project`，需场景工程侧已有这两处）
+
+- `Assets/_Project/Scripts/Player/ThirdPersonController.cs`：`Update` 开头 `if (ShengNv.Items.GameManager.IsInventoryOpen) return;`，Esc 判断加 `&& ShengNv.Items.GameManager.SuppressEscapeFrame != Time.frameCount`。
+- `Assets/_Project/Scripts/UI/BootMenu.cs`：点「开始游戏」后 `GameSession.ResetForNewGame();` 下面加 `if (ShengNv.Items.GameManager.Instance != null) ShengNv.Items.GameManager.Instance.NewGame();`。
+- 16:40 之后的小组整合包 / `项目文件夹/` 已带这两处；`李仕远（场景搭建）/` 的单独场景包是原版，未带。
 
 ## 操作
 
@@ -49,34 +55,28 @@
   - 武器：`icon_wpn_sword`（剑）、`icon_wpn_axe`（战斧）、`icon_wpn_hammer`（战锤）、`icon_wpn_bow`（弓箭）、`icon_wpn_crossbow`（十字弩）；
   - 防具：`icon_arm_head_cloth`（布兜帽）、`icon_arm_chest_leather`（皮甲）、`icon_arm_boots_leather`（皮靴）。
 - 映射在 `Domain/ItemView.cs`：`WeaponIconName`（按 `weaponType`）→ `EquipIconName`（Head+Cloth / Chest+Leather / Boots+Leather）→ `IconName(defId)`。
-- `InventoryPanel.DrawIcon`：有图的物品直接把图标画在纸面上（**不画底座方框**，只叠一层淡投影）；其余防具、饰品与缺图时回退到原来的「底座 + 占位汉字（盔/铠/腿/靴/饰）」。
+- `InventoryPanel.DrawIcon`：有图的物品直接把图标画在纸面上（**不画底座方框**，只叠一层淡投影）；其余防具、饰品与缺图时回退到原来的「底座 + 占位汉字（盔 / 铠 / 腿 / 靴 / 饰）」。
 - 图标来源为 `图片资源/` 下的原图，去底后裁切缩小生成；改图后覆盖同名 PNG 即可，`.meta` 保持不变。
 
 ## 配置表（改数值只动这里）
 
 - 源工作簿（工程外，本地维护）：`配置表/装备武器配置表.xlsx`（公式联动：品质表、护甲类型表、部位系数表、武器类型表为系数源）；包内已含导出后的 CSV 与 SO，改数值直接改 CSV 也可。
-- 导出产物：`Assets/Configs/Csv/`（11 张 UTF-8 CSV + `manifest.json` 版本/校验信息）。
+- 导出产物：`Assets/Configs/Csv/`（11 张 UTF-8 CSV + `manifest.json` 版本 / 校验信息）。
 - 运行时资产：`Assets/Resources/Configs/*.asset`（11 个 ScriptableObject）。
 - 改完 CSV 后在 Unity 菜单执行 `Config → 重新导入全部 (CSV → SO)`；`Config → 仅校验 CSV（不写资产）` 只做校验。SO 缺失 / 丢脚本 / 为空时编辑器会自动重导。
-- 表：装备表 85 行（4 防具部位 × 4 甲类 × 5 品质 = 80 + 饰品 5）、武器表 25 行、角色表 11 行、词条表 7 行、掉落表 113 行 6 张（普通/精英加权，4 个 Boss 必掉全套传说）。
+- 表：装备表 85 行（4 防具部位 × 4 甲类 × 5 品质 = 80 + 饰品 5）、武器表 25 行、角色表 11 行、词条表 7 行、掉落表 113 行 6 张（普通 / 精英加权，4 个 Boss 必掉全套传说）。
 
 ## 代码结构（`Assets/Items/Scripts/`，namespace `ShengNv.Items`）
 
 Manager of Managers：
 
 - `Core/GameManager.cs`：单例根管理器（`RuntimeInitializeOnLoadMethod(BeforeSceneLoad)` 自动创建 + DontDestroyOnLoad），按序 Init `Config → Items → Inventory → Equipment → Character → UI`，逆序 Shutdown；对外 `IsInventoryOpen` / `SuppressEscapeFrame` / `NewGame()`。
-- `Managers/`：`ConfigManager`（读 SO）、`ItemManager`（随机词条 Roll）、`InventoryManager`（背包、负重、堆叠）、`EquipmentManager`（6 槽穿戴/卸下）、`CharacterManager`（属性重算、装备差值预览）、`UIManager`（创建并绑定背包面板）。
-- `Domain/`：`ItemInstance`、`ItemView`（显示文案）、`Inventory`、`EquipmentSlots`、`StatCalculator`（最终值 = 基础 + 固定值 → 百分比一次性乘算 → 封顶）。
+- `Managers/`：`ConfigManager`（读 SO）、`ItemManager`（随机词条 Roll）、`InventoryManager`（背包、负重、堆叠）、`EquipmentManager`（6 槽穿戴 / 卸下）、`CharacterManager`（属性重算、装备差值预览）、`UIManager`（创建并绑定背包面板）。
+- `Domain/`：`ItemInstance`、`ItemView`（显示文案与图标映射）、`Inventory`、`EquipmentSlots`、`StatCalculator`（最终值 = 基础 + 固定值 → 百分比一次性乘算 → 封顶）。
 - `UI/InventoryPanel.cs`：只负责画和点，业务状态全在子管理器。
-
-与队友灰盒的两处接入（`Assets/_Project`）：
-
-- `Scripts/Player/ThirdPersonController.cs`：`Update` 开头 `if (ShengNv.Items.GameManager.IsInventoryOpen) return;`，Esc 判断加 `SuppressEscapeFrame != Time.frameCount`。
-- `Scripts/UI/BootMenu.cs`：点「开始游戏」后调用 `GameManager.Instance.NewGame()` 重置背包/装备/面板。
 
 ## 当前边界 / 演示数据
 
-- `GameManager.SeedStarterKit()` 为演示开局直接塞入：已穿「长剑·普通」+ 6 件示例防具/饰品 + **全部 25 把武器各 1 把**（合计约 92 / 60，负重条会满格变橙，属故意无视负重注入；正式版删掉 `foreach (var defId in ConfigDb.Weapons.Keys)` 那段即可）。超重状态下「装备 / 卸下」会提示负重不足，丢到 60 以下即恢复。
+- `GameManager.SeedStarterKit()` 为演示开局直接塞入：已穿「长剑·普通」+ 6 件示例防具 / 饰品 + **全部 25 把武器各 1 把**（合计约 92 / 60，负重条会满格变橙，属故意无视负重注入；正式版删掉 `foreach (var defId in ConfigDb.Weapons.Keys)` 那段即可）。超重状态下「装备 / 卸下」会提示负重不足，丢到 60 以下即恢复。
 - 场景按 `E` 拾取目前只写队友的 `GameSession.Collected` 并弹 Toast，**尚未接入 `InventoryManager`**；掉落表尚未接入战斗结算。
-- 包内已含黄梓镰的 29 个战斗 / 流程 / 存档脚本，但 Boss 与敌人脚本尚未挂到场景（场景里仍是 `SceneInteractable` / `EnemyPlaceholder` 的 E 交互占位）；背包打开时 `PlayerCombatController` 与 `SceneInteractable` 的输入尚未拦截，点击背包按钮可能同时触发普攻 / 技能 / 翻滚。角色 / 物品系统自身不写存档（存档由黄梓镰的 `SaveService` 负责）。
-- 如果只需要场景部分，用 `李仕远（场景搭建）/` 的单独包；只需要动作 / 战斗脚本，用 `黄梓镰（动作）/` 的单独包。
+- 本包**不含**战斗 / Boss / 流程 / 存档脚本（在 `黄梓镰（动作）/` 与小组整合包里），也不含任何场景资源（在 `李仕远（场景搭建）/` 与 `项目文件夹/` 里）；角色 / 物品系统自身不写存档。
