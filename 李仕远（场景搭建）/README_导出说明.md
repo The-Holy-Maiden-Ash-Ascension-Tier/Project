@@ -1,14 +1,14 @@
 # 圣女：灰烬天阶 — 场景灰盒导出包说明
 
-导出时间：2026-12-24（地狱关曲折主街与上下坡 + 写实化 + 暗红电影感）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+导出时间：2026-12-24（地狱关曲折主街 + 战斗空间放大 + Boss 房只留 Boss 并放大到 36×40 + 小怪/精英位置占位 + 写实化 + 暗红电影感 + 视觉调参：血月天幕/压暗高对比/红雾火光/石墙贴图更硬朗）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 ## 一、包里有什么
 
 | 文件 | 用途 | 给谁 |
 |---|---|---|
-| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、104 个 Prefab、35 个数据资产、67 个材质、5 个 Shader、9 张程序化贴图、2 个尖峰网格、14 个运行时脚本 + 18 个编辑器脚本（共 258 个资源文件） | 要打开工程继续做的队员 |
+| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、111 个 Prefab（含 4 个敌人占位 Prefab）、35 个数据资产、83 个材质、6 个 Shader、9 张程序化贴图、2 个尖峰网格、16 个运行时脚本 + 18 个编辑器脚本（共 284 个资源文件） | 要打开工程继续做的队员 |
 | `ShengNvGreybox_Windows_x64.zip` | 可直接运行的 Windows 64 位灰盒程序（解压后运行 `ShengNvGreybox.exe`） | 只想试玩/看流程的人 |
-| `DesignDocs.zip` | 设计文档：场景设计（含 12.5 地狱关写实化记录）、资源架构规范、资源架构图 | 所有人 |
+| `DesignDocs.zip` | 设计文档：场景设计（含 12.5 地狱关写实化、12.6 曲折主街、12.7 战斗空间与敌人占位、12.9 视觉调参、12.10 墙面火把、12.11 动态硫磺火口、12.12 动态岩浆/墙淌熔岩、12.13 整体提亮）、资源架构规范、资源架构图 | 所有人 |
 
 ## 二、队员怎么导入 Unity 工程
 
@@ -47,8 +47,17 @@
   入口小院(y0) → 东向石坡上行(0→3.0，9.5°) → 东侧高台广场(y3.0) → 东侧下行坡(3.0→0.8) → 东转角平台(y0.8)
   → 西向横街上坡(0.8→2.8) → 横街中段平台(y2.8) → 西向横街下坡(2.8→0.8) → 西侧转角平台(y0.8)
   → 西侧上行坡(0.8→2.6) → 西北转角平台(y2.6) → 终点长坡下行(2.6→0) → 圣门前小院(y0) → 旧教堂前院/旧教堂。
-- 各段两侧连续石墙（带压顶石）封闭，台地/坡道为实心几何 + 斜坡碰撞；29 栋 `House_Hell_A~D` 沿各段墙外布置（广场上的民居落在 y=3.0 台面），广场中心新增残破圣女像。
-- 检查点 8 个（火刑场起点 / 居住区入口 / 东侧广场 / 升降横街 / 西侧转角 / 圣门前 / 旧教堂前厅 / Boss场地入口）；亡魂 NPC 与锁链移至东侧高台广场；火盆 18 个（12 个带点光）与 8 盏路段主灯随台面高度抬升。远景中景岩柱外移至 x ±60..80 避让街区。
+- 各段两侧连续石墙（带压顶石）封闭，台地/坡道为实心几何 + 斜坡碰撞；`House_Hell_A~D` 沿各段墙外布置（广场上的民居落在 y=3.0 台面），残破圣女像放在广场东北角。
+- 检查点 8 个（火刑场起点 / 居住区入口 / 东侧广场 / 升降横街 / 西侧转角 / 圣门前 / 旧教堂前厅 / Boss场地入口）；亡魂 NPC 与锁链移至东侧高台广场；火盆 18 个（12 个带点光）与 8 盏路段主灯随台面高度抬升。远景中景岩柱外移至 x ±68..88 避让街区。
+
+**1b. 战斗空间放大 + 敌人位置占位（本次新增）**
+- 战斗空间：东侧高台广场 **34×44**（可用战斗区约 26×34，原约 18×26，拆除内隔墙、民居贴南/东墙）；西向横街中段平台 **24×18**（原 16×10，两端坡道各延长到 16m、坡度 7.1°，战斗区段民居后退）；旧教堂中殿 Boss 场地 **36×40**（原 24.6×28，墙高 14→16，侧厅西移到 x -23..-18、柱列贴墙 x ±16.2、长椅全部移除、哥特加冠随宽度高度重排）。
+- **Boss 房只留 Boss**：旧教堂中殿内不摆任何小怪/精英（原 `hell_nave` 组已清空），场地中央约 30m 宽全空，只放 `Boss_guardian`；玩家从横街清到前院后，进门即是干净的 Boss 战空间。
+- 敌人占位（先用灰盒物体标位置，**无 AI / 战斗逻辑**，不挡路、不加实时点光）：
+  - 小怪 33 个：`Mob_HellHusk` 焦骸（瘦削炭化人形）18 个、`Mob_AshCrawler` 灰烬爬行体（四足、背脊余烬）15 个，沿全程铺开（入口小院 2 / 东广场 5 / 东坡与东转角 2 / 横街上坡 2 / 横街平台 5 / 横街下坡 2 / 西转角 2 / 西侧坡 3 / 西北转角 2 / 终点长坡 3 / 圣门前 3 / 前院 2；**出生点火刑场不放怪**）。
+  - 精英 2 个：`Elite_HellWarden` 地狱狱卒（重甲长戟，3.4m）在 **东侧高台广场**；`Elite_FlamePriest` 焚火祭司（长袍火冠 + 长杖，3.5m）在 **横街中段平台**。
+  - 每个占位 Prefab 根上是 `EnemyPlaceholder`（`tier` Mob/Elite、`title`、`groupId`、`order`），场景里在 `Gameplay/Enemies/` 下，对象名如 `Mob_HellHusk_Plaza01`、`Elite_FlamePriest_CrossMid`；脚下有细环标出占位半径、头顶有菱形标记。正式做战斗时读这个组件替换成真实敌人即可。
+  - 改位置：`Scripts/Editor/SceneDesign/HellLevelBuilder.cs` 的「敌人位置占位」段；改外观/配色：`ElementPrefabBuilder.BuildEnemyPrefabs()` 与 `MaterialLibrary` 的 `MobHusk/MobAsh/EliteWarden/ElitePriest/Enemy*`。
 - 尺寸保持：火刑场 46×46m（墙高 7.5m，北走廊净宽 10m、长 12m）；旧教堂前院 26m 宽；旧教堂位置未变；人间/天界关卡未受影响。
 
 **2. 程序化写实贴图 + 三向投影受光**
@@ -61,13 +70,18 @@
 - `Gate_Hell`：火刑场左侧巨型石门，凿石 + 浮雕框 + 铁栅栏 + 炭床 + 粒子火焰 + 背光。
 - `OldChurch_GothicCrown`：旧教堂哥特式加冠——双坡屋顶、阶梯山花与玫瑰窗、钟塔尖顶、屋脊小尖塔、两侧扶壁尖塔。
 - `LavaCracks_Hell`：加色透明的熔岩地裂（6 条主裂缝 + 10 条分支 + 6 处角落熔池，Quad + 边缘噪声淡出）。
-- `Prop_HellBrazier`（石座火盆 + 粒子火焰，场景 14 个）、`Prop_Rubble_A/B`（墙脚落石堆）、`Rocks_Hell_A/B/C`。
+- `Prop_HellBrazier`（石座火盆 + 粒子火焰，场景 14 个）、`Prop_HellTorch`（墙面火把：铁托架 + 炭化木柄 + 粒子火焰，场景 28 个 / 28 盏点光，补偏暗路段与火刑场北走廊）、**`Prop_SulfurVent`（动态硫磺火口：碎岩围边 + 发光核 + 青蓝火焰/内焰/上升火星/淡硫烟 4 组粒子，场景 15 个 / 15 盏闪烁蓝光）**、**`Prop_LavaFall`（墙上下淌熔岩：发光墙缝 + 双层流动 Quad（`ShengNv/WallLava` + 亮核）+ 熔岩鼓包/熔丘 + 粒子，场景 10 个 / 10 盏慢闪暖光）**、`Prop_Rubble_A/B`（墙脚落石堆）、`Rocks_Hell_A/B/C`。
 - 火刑场墙体细节：墙顶压顶石、墙脚勒脚、内侧扶壁（墩柱 + 收分压顶 + 加厚底座）。
 
 **4. 天幕、光照与后处理**
-- 天空盒 `Art/Shaders/HellSkybox.shader`（深红渐变 + 云层 + 收紧的落日余晖），材质 `Art/Materials/Sky/hell_sky.mat`，由 `Atmo_Hell.asset` 的 `skybox` 字段引用；运行时 `LevelContext` 按 `AtmosphereDef` 切换 Skybox 清屏。
+- 天空盒 `Art/Shaders/HellSkybox.shader`（深红渐变 + 高对比云层 + 收紧的落日余晖 + **血月月盘/月晕**），材质 `Art/Materials/Sky/hell_sky.mat`，由 `Atmo_Hell.asset` 的 `skybox` 字段引用；运行时 `LevelContext` 按 `AtmosphereDef` 切换 Skybox 清屏。
+- 最新配色（12.9 视觉调参 + **12.13 整体提亮**）：天幕地平线红 (0.90,0.115,0.032)、辉光 (1.00,0.215,0.048)、血月 (1.00,0.16,0.05)；环境光 **(0.44,0.215,0.17)**，指数红雾 **(0.26,0.085,0.052)/密度 0.011**；后处理 exposure **0.95**、contrast **1.08**、saturation **1.05**、vignette **0.42**、bloom **0.72/阈值 0.98**；方向光 **0.72** (1.0,0.42,0.26)，各段主灯 1.7–2.9、火盆 1.28/13m、火把 1.55/11m。
 - 光照：暗红雾 + 低环境光，主要靠火刑柱主光（带阴影）+ 贴脸补光 + 街道/火盆点光，暗部保留砖石纹理。
 - 后处理 `Scripts/Rendering/CinematicPost.cs` + `Art/Shaders/HellPostFx.shader`（HDR 泛光、ACES、调色、暗角），仅挂在 `01_Hell` 主相机，材质 `Art/Materials/VFX/hell_postfx.mat`。
+- 贴图更硬朗：石墙/地面/教堂石贴图拉大块间明暗差、压暗灰缝、加强倒角高光（`ProceduralTextureBuilder.cs`）。
+- 墙面火把（12.10）：`Prop_HellTorch` + 点光 `L_Torch_0..27`（暖橙 (1.0,0.52,0.22)、强度 1.55、范围 11m、无阴影），共 28 支，挂在没有主灯直射的暗墙上——火刑场北墙/东墙 + 北走廊 6、东向石坡 3、东侧广场围墙 5（西墙两段 + 北墙两段）、横街上坡 4、横街中段暗角 2、横街下坡 2、西北转角 3、终点长坡 3；位置在 `HellLevelBuilder.cs` 的 `torchList`（Vector4 = x, y, z, yaw）。
+- 动态硫磺火口（12.11）：`Prop_SulfurVent` × 15（火刑场 4、东广场 3、东转角 1、横街中段 2、西转角 1、西北转角 1、终点平段 1、Boss 房中殿 2）+ 点光 `L_Sulfur_0..14`（青蓝 (0.42,0.66,1.0)、基础强度 1.5、范围 8.5m）；每盏灯挂 `Scripts/Rendering/FireFlicker.cs` 用 Perlin 噪声做强度闪烁（0.72–1.22 倍）与 0.22m 位置抖动；粒子为世界空间持续上升的蓝焰 / 内焰 / 火星 / 硫烟，材质 `fx_sulfur_flame / core / embers / smoke` 与 `sulfur_emissive`。位置在 `HellLevelBuilder.cs` 的 `sulfurList` / `sulfurScale`。
+- 动态岩浆（12.12）：地面熔岩簇 `LavaCluster_0..9` 共 10 处（复用 `LavaCracks_Small`，`ShengNv/Lava` 流速 0.11）+ 墙上下淌熔岩 `Prop_LavaFall` 共 10 处（火刑场北/东墙、东广场北墙、东转角北墙、横街中段北墙、西转角西墙、西北转角西墙、圣门前西墙、Boss 房东/西墙；新着色器 `ShengNv/WallLava`）。**立体感**：墙面为「外层岩流 + 内层更亮更快的亮核（`hell_wall_lava_core`）+ 5 个凸出墙面的熔岩鼓包（`lava_glow`）+ 挂壁岩块 + 顶部滴落熔滴 / 上升火星 / 热汽粒子」，墙脚为「贴地熔池 + 立体熔岩丘 + 飞溅块」；地面熔岩加了发光熔核/熔丘、焦黑岩块与上升火星（`LavaCracks_Hell` 每熔池 1 熔丘 + 1 鼓包 + 1 岩块，`LavaCracks_Small` 4 熔核 + 3 岩块）。**落差与速度**：墙淌落差整体加大（2.8–11.3m，Boss 房东西墙 9.7m / 11.3m、火刑场 7.1–7.2m），流速 `_FlowSpeed` 0.55→0.95（内层 1.25）。每处配 `L_LavaFall_0..9` 暖橙点光 (1,0.42,0.14)/1.35/8m + `FireFlicker` 慢闪。分布刻意不均匀：成片集中在东广场 / 横街中段 / Boss 房，石坡、上行坡、旧教堂前院与传送门区留白。参数在 `MaterialLibrary.HellWallLava / HellWallLavaCore / LavaGlow`、`HellSceneryBuilder.BuildLavaFall / BuildLava`、`HellLevelBuilder.cs` 的 `lavaClusterList` / `lavaFallList`。
 - 调整入口：材质/天空盒参数在 `MaterialLibrary.cs`；灯光与后处理参数在 `HellLevelBuilder.cs`；地狱关氛围在 `DataAssetBuilder.cs` 的 `BuildAtmospheres()`；场景件与贴图在 `HellSceneryBuilder.cs`、`ProceduralTextureBuilder.cs`。
 
 ## 五、想改内容 / 重新生成
@@ -88,10 +102,10 @@
   Unity.exe -batchmode -nographics -projectPath <工程路径> ^
     -executeMethod ShengNv.EditorTools.ExportTool.ExportAll -quit -logFile Logs/export_all.log
   ```
-- 架构规则、目录命名、锚点表见 `DesignDocs/资源架构规范.md`；场景尺寸与路线见 `DesignDocs/圣女_场景设计.md`（12.5 节为地狱关写实化参数）。
+- 架构规则、目录命名、锚点表见 `DesignDocs/资源架构规范.md`；场景尺寸与路线见 `DesignDocs/圣女_场景设计.md`（12.5 节为地狱关写实化参数，12.9 节为视觉调参记录）。
 
 ## 六、当前边界
 
-- 正式角色模型、动作、战斗、敌人 AI、音频均未接入；玩家与 NPC/Boss 仍是胶囊/方块占位，拾取物是发光小方块。
-- 只有地狱关做了写实化与空间放大；人间、天界仍为灰盒体量。
+- 正式角色模型、动作、战斗、敌人 AI、音频均未接入；玩家与 NPC/Boss 仍是胶囊/方块占位，拾取物是发光小方块；路上的小怪/精英目前只是 `Prefabs/Enemies/` 的占位物体（`EnemyPlaceholder`），不会移动或攻击。
+- 只有地狱关做了写实化、战斗空间放大与敌人占位；人间、天界仍为灰盒体量。
 - 进度只存内存，尚未做存档。
