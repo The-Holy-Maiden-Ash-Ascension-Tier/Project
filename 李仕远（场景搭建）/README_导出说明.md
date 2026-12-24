@@ -138,6 +138,13 @@
 - 民居破败化：上层窗约 16%、底层约 22% 改钉木板破窗；亮窗比例 56% / 42% / 45%（原 82% / 70% / 80%）；加墙皮剥落补丁、墙根水渍、约 2/3 房屋攀墙藤蔓。
 - 新增破败场景件：`Prop_DeadTree_A/B`（枯树/断桩倒木，6 棵）、`Prop_MortalRubble_A/B`（瓦砾堆/塌落屋面板，12 处）、`Prop_WeedPatch`（枯草丛，17 处）、`FX_MortalDust`（飘尘，5 处，新材质 `FxMortalDust`）；`FxMortalMist` 改灰。
 
+**10. 提亮：保留破败灰冷，但能看清场景（16:0x）**
+- 天空盒 `MortalSkybox` 整体抬亮：天顶 (0.27,0.32,0.40)、中层 (0.46,0.51,0.58)、地平线 (0.68,0.72,0.75)、云暗 (0.36,0.40,0.46)、辉光 (1.0,0.93,0.79)；`_SunDir` (0.32,0.52,0.80)、`_SunSize` 5、`_CloudCover` 0.46、`_Exposure` 1.10。
+- `Atmo_Mortal`：环境光 (0.54,0.57,0.62)、雾 (0.64,0.68,0.72)/**0.0038**、相机背景 (0.58,0.62,0.66)。
+- 方向光：主光 `Euler(32,199,0)` (1.0,0.94,0.84)/**1.15** 带阴影 + 冷灰补光 (0.56,0.62,0.72)/**0.55**。
+- 后处理：threshold 1.0 / intensity 0.55 / **exposure 1.08** / saturation 0.86 / contrast 1.03 / tint (0.99,1.0,1.02) / **vignette 0.24**。
+- 材质基色回提一档（仍去饱和做旧）：GroundMortal / WallMortalPlaster / WallMortalStone / WallRuin / RoofMortal / WoodLight / Grass / MortalTimber / MortalDoorWood / MortalFoliage / OrphanageWall。
+
 ## 六、想改内容 / 重新生成
 
 - 改文字、旗标、交互半径：`Assets/_Project/Data/Interactables/*.asset`
