@@ -1,6 +1,0 @@
-﻿weaponType,name,handType,baseDamage,attackSpeed,range,combo1,combo2,combo3,weight,critRateBonus,armorPen,stagger,passiveId,priceBase
-Sword,长剑,OneHand,10,1.4,2.2,1,1,1.4,2.5,0,0,1,-,30
-Axe,战斧,OneHand,14,1,2.4,1,1.05,1.6,4,0,0.1,1.5,pas_bleed,34
-Hammer,战锤,TwoHand,18,0.7,2.4,1,1,1.8,6,0,0.25,2.5,pas_stun,38
-Bow,长弓,TwoHand,8,1.3,18,1,1,1.2,1.5,0.05,0,0.5,-,32
-Crossbow,十字弩,TwoHand,15,0.8,20,1,1,1.3,3,0,0.15,1,-,36

@@ -2,10 +2,12 @@
 
 完整 Unity 工程源码。包含场景/关卡（`Assets/_Project`，队友李仕远搭建）与角色、武器与装备系统（`Assets/Configs`、`Assets/Items`、`Assets/Resources/Configs`，本人负责）。
 
+> **整合包**：本文件夹只有 `圣女灰烬天阶_完整工程_甘洋宾.zip`（约 3.3MB）和本说明。解压后得到 `圣女：灰烬天阶/` 工程目录（含 `Assets`、`Packages`、`ProjectSettings`、`DesignDocs`、`配置表`、`README.md`、`.gitignore`），用 Unity 打开该目录即可；无需再单独导入 unitypackage。
+
 ## 环境与打开方式
 
 - 引擎：**Unity 2022.3.62f3c1**，**Built-in RP**，色彩空间 **Linear**（`Edit → Project Settings → Player → Other Settings → Color Space = Linear`，否则地狱关着色器/后处理观感不对）。
-- 用 Unity 打开本文件夹（`甘洋宾（角色物品和UI）`）即可，无需额外 Package（不依赖 URP / HDRP / Post Processing）。
+- 用 Unity 打开解压后的工程目录（包含 `Assets`、`Packages`、`ProjectSettings` 的那一层）即可，无需额外 Package（不依赖 URP / HDRP / Post Processing）。
 - 场景顺序（`File → Build Settings`）：`Assets/_Project/Scenes/Boot.unity` → `01_Hell.unity` → `02_Mortal.unity` → `03_Celestial.unity`。
 - 打开 `Boot.unity` 点 Play → 点「开始游戏」进入地狱关。
 
