@@ -1,12 +1,12 @@
 # 圣女：灰烬天阶 — 小组整合包导入说明
 
-整合导出时间：2026-12-24 16:40　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+整合导出时间：2026-12-24 16:40（16:55 更新物品 UI 与图标）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 本文件夹是**小组三部分工作的整合交付**：一个资源包 + 这一份导入说明。
 
 | 文件 | 用途 |
 |---|---|
-| `ShengNv_GroupIntegrated_UnityPackage.unitypackage` | 小组整合全量资源包（约 4.57 MB，494 个条目）：`Assets/_Project`（场景）+ `Assets/Items`、`Assets/Configs`、`Assets/Resources`（角色/物品/背包 UI）+ `Assets/_Project/Scripts` 下的战斗/流程/存档脚本，一次导入即可跑通 |
+| `ShengNv_GroupIntegrated_UnityPackage.unitypackage` | 小组整合全量资源包（约 4.43 MB，497 个条目）：`Assets/_Project`（场景）+ `Assets/Items`、`Assets/Configs`、`Assets/Resources`（角色/物品/背包 UI）+ `Assets/_Project/Scripts` 下的战斗/流程/存档脚本，一次导入即可跑通 |
 | `README_整合包导入说明.md` | 本说明 |
 
 各部分的单独包与各自详细说明仍在仓库对应文件夹里：
@@ -19,7 +19,7 @@
 | 负责人 | 负责内容 | 包内位置 |
 |---|---|---|
 | 李仕远（场景搭建） | 4 个场景与全部场景资源：地狱关（S 形曲折主街、战斗空间、Boss 房 36×40、敌人位置占位、血月暗红写实化、火把/硫磺火口/动态岩浆/装饰物件）、人间关（中世纪城镇写实化：半木构民居、石板路、钟塔远景、街灯/树/炊烟；**破败灰冷氛围 + 已提亮保证看清场景**；孤儿院→大教堂 14m 前院大道；巴洛克暖砂岩三穹顶钟楼大教堂 + 哥特束柱肋拱室内）、天界关（灰盒）；Prefab/材质/贴图/网格/Shader/数据资产/编辑器构建管线 | `Assets/_Project/` 全量（场景 4、Prefab 132、数据 35、材质 106、Shader 7、贴图 14、网格 4、运行时脚本、编辑器脚本、音频占位） |
-| 甘洋宾（角色物品和 UI） | 角色/武器/装备/背包系统与配置表：`ShengNv.Items`（GameManager 根管理器、Config/Item/Inventory/Equipment/Character/UIManager、Domain 数据模型、InventoryPanel 背包面板）、配置表 CSV 与 ScriptableObject（装备 85 行 / 武器 25 行 / 角色 11 行 / 词条 7 行 / 掉落 113 行等 11 张表）、物品图标；接入 `ThirdPersonController`（背包打开时冻结移动/视角）与 `BootMenu`（开始游戏重置背包） | `Assets/Items/`、`Assets/Configs/`、`Assets/Resources/`（含 11 张 CSV + 11 个 SO + 5 个图标）；`Assets/_Project/Scripts/Player/ThirdPersonController.cs`、`Scripts/UI/BootMenu.cs` 两处接入已合并 |
+| 甘洋宾（角色物品和 UI） | 角色/武器/装备/背包系统与配置表：`ShengNv.Items`（GameManager 根管理器、Config/Item/Inventory/Equipment/Character/UIManager、Domain 数据模型、InventoryPanel 背包面板）、配置表 CSV 与 ScriptableObject（装备 85 行 / 武器 25 行 / 角色 11 行 / 词条 7 行 / 掉落 113 行等 11 张表）、物品图标；接入 `ThirdPersonController`（背包打开时冻结移动/视角）与 `BootMenu`（开始游戏重置背包） | `Assets/Items/`、`Assets/Configs/`、`Assets/Resources/`（含 11 张 CSV + 11 个 SO + 8 个图标（5 武器 + 兜帽 / 皮甲 / 皮靴））；`Assets/_Project/Scripts/Player/ThirdPersonController.cs`、`Scripts/UI/BootMenu.cs` 两处接入已合并 |
 | 黄梓镰（动作 / 战斗系统与关卡流程） | 玩家战斗核心（普攻连段/旗帜技能/翻滚/格挡招架）、敌人 AI 与分波遭遇、四位 Boss 专属脚本（守火者/主教/圣女？/审判天使）、主线流程状态机、存档（v2 自动存档）、灰盒表现占位与自动引导；29 个脚本 | `Assets/_Project/Scripts/Bootstrap/`、`Boss/`、`Combat/`、`Core/Save/`、`Flow/`、`Presentation/` |
 
 ---
@@ -88,3 +88,4 @@
 ## 六、整合记录
 
 - 2026-12-24 16:40：首次整合导出。场景部分 = 人间关提亮版（16:02）；角色/物品/配置表 = 甘洋宾 16:08 版；战斗/流程/存档 = 黄梓镰 15:55 版。整合前已合并两处接入改动（`ThirdPersonController.cs`、`BootMenu.cs`），并通过 `BuildAll` 编译检查（无 error）。
+- 2026-12-24 16:55：更新角色/物品部分 = 甘洋宾最新版（背包列表加宽 + 图标随行宽放大、武器图标去掉底座方框、新剑图标、新增布兜帽 / 皮甲 / 皮靴 3 张防具图标，共 8 张图标）；场景与战斗脚本未变。包与 `甘洋宾（角色物品和UI）/圣女灰烬天阶_完整工程_甘洋宾.unitypackage` 内容一致。
