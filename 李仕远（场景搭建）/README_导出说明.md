@@ -162,10 +162,10 @@
 - 结果：`02_Mortal` 投影渲染器 **4,884 → 1,362（-72%）**；`01_Hell`（2,165）与 `03_Celestial`（165）投影不变；灯光、画质档位、后处理未改。
 
 **13. 黑圣女角色建模导入与玩家换模（12-25）**
-- 模型（邓云飞 v1.0，CC BY-NC 4.0）：`Assets/_Project/Art/Models/Saint/` —— `黑圣女_带眨眼.vrm`（主成品 22.3MB：6 个 SkinnedMeshRenderer / 57,687 顶点 / 5 张 4096² 贴图 / `VRM10/MToon10` / Vrm10Instance + Humanoid Avatar / `EA_blink` 形态键）；`Saint_Blink.fbx`（16.2MB，无动画，5 张 2048² 贴图提取到 `Textures/`）；`黑圣女_可编辑.blend`（15.2MB，仅源文件归档）；`README_黑圣女.md`、`LICENSE.md`。
+- 模型（邓云飞 v1.0，CC BY-NC 4.0）：`Assets/_Project/Art/Models/Saint/` —— `黑圣女_带眨眼.vrm`（主成品 14.3MB：6 个 SkinnedMeshRenderer / 57,687 顶点 / 5 张 2048² 贴图（12-25 压缩：原 4096² JPEG 重采样为 2048²、q90 4:4:4，内嵌图 11.15MB→3.15MB）/ `VRM10/MToon10` / Vrm10Instance + Humanoid Avatar / `EA_blink` 形态键）；`Saint_Blink.fbx`（16.2MB，无动画，5 张 2048² 贴图提取到 `Textures/`）；`黑圣女_可编辑.blend`（15.2MB，仅源文件归档）；`README_黑圣女.md`、`LICENSE.md`。
 - 依赖 UniVRM 0.131.3（`com.vrmc.gltf` + `com.vrmc.vrm`，见 §二 第 3 步）；眨眼脚本 `Assets/_Project/Scripts/Characters/Unity自动眨眼.cs`（MIT，挂在 VRM 根节点，默认 `EA_blink`、2–5s、闭眼 0.09s、睁眼 0.15s、连眨 0.12）。
 - 玩家换模（`ElementPrefabBuilder.BuildSystemPrefabs` → `BuildSaintVisual`）：`Player.prefab` 去掉灰盒胶囊 `Visual` 与球 `Head`，改为嵌套黑圣女 VRM Prefab（名 `Visual`，位置 y=+0.085 让脚底落地，旋转/缩放为单位值，面朝 +Z）；`CharacterController` 与 `ThirdPersonController` 不变；模型没有动画片段，目前静止站姿移动。
-- 体积提示：VRM 的 4096² 贴图在 Windows Player 中未压缩，`sharedassets1.assets` 约 260MB，Windows 构建 333MB / zip 113,953,642 字节（原 ~86MB / 32.2MB）；场景包 60,303,895 字节、整合包 60,992,275 字节（原 ~4.4–5.1MB）。如需瘦身，可降低 VRM 贴图 Max Size 或后续换成压缩纹理。
+- 体积（12-25 10:32 压缩 VRM 贴图后）：VRM 内嵌 5 张贴图由 4096² 降为 2048²（JPEG q90 4:4:4），VRM 22,336,656 → 14,253,820 字节；Windows Player 构建 348,477,674 → 159,733,994 字节（`sharedassets1.assets` 259,946,648 → 71,202,968 字节），Windows zip 113,953,642 → 63,039,744 字节；场景包 52,224,767 字节（原 60,303,895）、整合包 52,913,542 字节（原 60,992,275）。仍占大头的是与 Player 运行无关的 `Saint_Blink.fbx`（16.2MB）+ `黑圣女_可编辑.blend`（15.2MB）+ 提取贴图（11.2MB），如需继续瘦身可把它们移出交付或导出排除。
 
 **14. 同步甘洋宾演示数据更新（12-25 09:44，物品与UI 包 0c18663）**
 - `GameManager.SeedStarterKit()` 演示背包从 5 件防具改为 5 种武器各 1 把（长剑 / 战斧 / 战锤 / 长弓 / 十字弩，均普通；连已穿长剑共 19.5 / 60）；`icon_wpn_bow.png` 更新为新弓图标（19,629 字节）；同步 `甘洋宾（角色物品和UI）/README.md`。

@@ -1,12 +1,12 @@
 # 圣女：灰烬天阶 — 小组整合包导入说明
 
-整合导出时间：2026-12-25 10:23　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+整合导出时间：2026-12-25 10:33　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 本文件夹是**小组三部分工作的整合交付**：一个资源包 + 这一份导入说明。
 
 | 文件 | 用途 |
 |---|---|
-| `ShengNv_GroupIntegrated_UnityPackage.unitypackage` | 小组整合全量资源包（60,992,275 字节 / 约 58.2 MB，549 个条目 = 478 文件 + 71 目录）：`Assets/_Project`（场景 + 黑圣女角色模型 VRM/FBX/blend + 自动眨眼脚本 + 战斗/流程/存档脚本）+ `Assets/Items`、`Assets/Configs`、`Assets/Resources`（角色/物品/背包 UI/配置表/21 张物品图标），一次导入即可跑通；**需要 UniVRM 0.131.3**（见 §二 第 3 步） |
+| `ShengNv_GroupIntegrated_UnityPackage.unitypackage` | 小组整合全量资源包（52,913,542 字节 / 约 50.5 MB，549 个条目 = 478 文件 + 71 目录）：`Assets/_Project`（场景 + 黑圣女角色模型 VRM/FBX/blend + 自动眨眼脚本 + 战斗/流程/存档脚本）+ `Assets/Items`、`Assets/Configs`、`Assets/Resources`（角色/物品/背包 UI/配置表/21 张物品图标），一次导入即可跑通；**需要 UniVRM 0.131.3**（见 §二 第 3 步） |
 | `README_整合包导入说明.md` | 本说明 |
 
 各部分的单独包与各自详细说明仍在仓库对应文件夹里：
@@ -18,7 +18,7 @@
 
 | 负责人 | 负责内容 | 包内位置 |
 |---|---|---|
-| 李仕远（场景搭建） | 4 个场景与全部场景资源：地狱关（S 形曲折主街、战斗空间、Boss 房 36×40、敌人位置占位、血月暗红写实化、火把/硫磺火口/动态岩浆/装饰物件）、人间关（中世纪城镇写实化：半木构民居、石板路、钟塔远景、街灯/树/炊烟；**破败灰冷氛围 + 已提亮保证看清场景**；孤儿院→大教堂 14m 前院大道；巴洛克暖砂岩三穹顶钟楼大教堂 + 哥特束柱肋拱室内；12-25 修复前厅→侧室门洞被壁柱挡住 + 阴影预算优化，投影渲染器 4,884→1,362；12-25 导入黑圣女角色建模并把玩家控制体换成 VRM 模型 + 自动眨眼）、天界关（灰盒）；Prefab/材质/贴图/网格/Shader/数据资产/编辑器构建管线 | `Assets/_Project/` 全量（381 个文件：场景 4、Prefab 132、模型 14（黑圣女 VRM 22.3MB + FBX 16.2MB + blend 15.2MB + 5 张提取贴图 + README/LICENSE + 4 个程序化网格）、数据 35、材质 106、Shader 7、贴图 14、脚本 69 = 运行时 48（原 16 + 黄梓镰 31 + 眨眼脚本 1）+ 编辑器 21、音频占位） |
+| 李仕远（场景搭建） | 4 个场景与全部场景资源：地狱关（S 形曲折主街、战斗空间、Boss 房 36×40、敌人位置占位、血月暗红写实化、火把/硫磺火口/动态岩浆/装饰物件）、人间关（中世纪城镇写实化：半木构民居、石板路、钟塔远景、街灯/树/炊烟；**破败灰冷氛围 + 已提亮保证看清场景**；孤儿院→大教堂 14m 前院大道；巴洛克暖砂岩三穹顶钟楼大教堂 + 哥特束柱肋拱室内；12-25 修复前厅→侧室门洞被壁柱挡住 + 阴影预算优化，投影渲染器 4,884→1,362；12-25 导入黑圣女角色建模并把玩家控制体换成 VRM 模型 + 自动眨眼，VRM 内嵌贴图压到 2048²）、天界关（灰盒）；Prefab/材质/贴图/网格/Shader/数据资产/编辑器构建管线 | `Assets/_Project/` 全量（381 个文件：场景 4、Prefab 132、模型 14（黑圣女 VRM 14.3MB（内嵌贴图已压缩至 2048²）+ FBX 16.2MB + blend 15.2MB + 5 张提取贴图 + README/LICENSE + 4 个程序化网格）、数据 35、材质 106、Shader 7、贴图 14、脚本 69 = 运行时 48（原 16 + 黄梓镰 31 + 眨眼脚本 1）+ 编辑器 21、音频占位） |
 | 甘洋宾（角色物品和 UI） | 角色/武器/装备/背包系统与配置表：`ShengNv.Items`（GameManager 根管理器、Config/Item/Inventory/Equipment/Character/UIManager、Domain 数据模型、InventoryPanel 背包面板）、配置表 CSV 与 ScriptableObject（装备 85 行 / 武器 25 行 / 角色 11 行 / 词条 7 行 / 掉落 113 行等 11 张表）、物品图标（5 武器 + 16 防具 = 21 张）；接入 `ThirdPersonController`（背包打开时冻结移动/视角）与 `BootMenu`（开始游戏重置背包） | `Assets/Items/`（14 个 .cs）、`Assets/Configs/`（28 文件：11 张 CSV + manifest + 16 个脚本含 ConfigImporter）、`Assets/Resources/`（32 文件：11 个 SO + 21 张图标，`ItemIcons/icon_arm_{head,chest,legs,boots}_{cloth,leather,mail,plate}.png` + 5 张武器图）；`ThirdPersonController.cs`、`BootMenu.cs` 两处接入已合并 |
 | 黄梓镰（动作 / 战斗系统与关卡流程） | 玩家战斗核心（普攻连段/旗帜技能/翻滚/格挡招架）、敌人 AI 与分波遭遇、四位 Boss 专属脚本（守火者/主教/圣女？/审判天使）、主线流程状态机、存档（v3：含背包/装备物品实例，兼容 v1/v2）、灰盒表现占位与自动引导；**成员 B 模块接入**：角色面板→战斗属性、B 武器→默认连段/技能、B 敌人配置→敌人/Boss、B 掉落表→击杀奖励（`LootDropService`）、B 状态表→战斗状态、B 背包装备→v3 存档（`PlayerItemsPersistence`）；31 个脚本 | `Assets/_Project/Scripts/` 下 `Bootstrap/`（2）、`Boss/`（4）、`Combat/`（13，含 `LootDropService.cs`）、`Core/Save/`（5，含 `PlayerItemsPersistence.cs`）、`Flow/`（4）、`Presentation/`（3） |
 
@@ -78,9 +78,9 @@
 4. **场景拾取尚未接入背包**：按 `E` 拾取目前只写 `GameSession.Collected` 并弹 Toast，未进 `InventoryManager`；`LootDropService` 已提供掉落表 → 背包的掉落桥，但入口挂在敌人/Boss 脚本上，它们尚未挂到场景（见第 1 条），旧 E 占位交互也不会触发掉落。
 5. **旧 `BootMenu` 未加“继续游戏”按钮**：`GameFlowBootBridge` 已提供 `NewGame / ContinueGame / TryContinueGame / HasSave`，但菜单只有“开始游戏 / 退出”。
 6. **角色建模与动作**：黑圣女模型（邓云飞 v1.0，VRM + FBX + blend + 贴图）已导入 `Assets/_Project/Art/Models/Saint/`，`Player.prefab` 已把灰盒胶囊/球换成嵌套 VRM（+ 自动眨眼 `Characters/Unity自动眨眼.cs`）；但**模型没有动作/动画片段**（无 AnimatorController，站立滑行），NPC/Boss 仍是占位，战斗/剧情表现为日志与横幅占位，暂无音频。`.blend` 仅源文件归档（未装 Blender，不参与运行）；模型授权 CC BY-NC 4.0，需署名邓云飞。
-7. 整合包内 `Assets/_Project` 已包含黄梓镰的 31 个脚本与黑圣女模型（所以包体比单独的 `ShengNvGreybox_UnityPackage` 大）；如只需要场景部分，请用 `李仕远（场景搭建）/` 里的场景包（该包为 12-25 10:22 导出，60,303,895 字节 / 462 条目 = 404 文件 + 58 目录，含黑圣女模型与玩家换模，只含 `_Project` 当前状态，不含 `Items/Configs/Resources`，同样需要 UniVRM 0.131.3）。
+7. 整合包内 `Assets/_Project` 已包含黄梓镰的 31 个脚本与黑圣女模型（所以包体比单独的 `ShengNvGreybox_UnityPackage` 大）；如只需要场景部分，请用 `李仕远（场景搭建）/` 里的场景包（该包为 12-25 10:32 导出，52,224,767 字节 / 462 条目 = 404 文件 + 58 目录，含黑圣女模型与玩家换模，只含 `_Project` 当前状态，不含 `Items/Configs/Resources`，同样需要 UniVRM 0.131.3）。
 8. **饰品暂无图标**：`ItemView` 的图标映射覆盖 5 武器 + 16 防具（110 件装备中的 105 件），剩下 5 件饰品回退到「底座 + 占位汉字（饰）」，待补图后覆盖同名规则即可。
-9. **包体与构建体积增大**：黑圣女 VRM 的 5 张 4096² 贴图在 Windows Player 中未压缩，构建 333MB（`sharedassets1.assets` 约 260MB）、Windows zip 113,953,642 字节（原 32.2MB）；整合包约 58.2MB（原约 4.8MB，其中 VRM 22.3MB + FBX 16.2MB + blend 15.2MB + 5 张贴图 11.2MB）。后续瘦身优先降 VRM 贴图 Max Size，或去掉冗余的 FBX / `.blend`。
+9. **包体与构建体积**：黑圣女 VRM 的 5 张内嵌贴图已从 4096² 压缩到 2048²（JPEG q90 4:4:4，内嵌图 11.15MB→3.15MB，VRM 22.3MB→14.3MB），Windows 构建 348.5MB→159.7MB（`sharedassets1.assets` 259.9MB→71.2MB）、Windows zip 113.9MB→63.0MB（原 32.2MB）；整合包 60.99MB→52.91MB（约 50.5MB）。剩余大头：与 Player 运行无关的 `Saint_Blink.fbx` 16.2MB + `.blend` 15.2MB + 提取贴图 11.2MB，如需继续瘦身可移出交付或导出排除。
 
 ---
 
@@ -96,6 +96,7 @@
 
 ## 六、整合记录
 
+- 2026-12-25 10:33：第六次整合导出（压缩 VRM 贴图降包体）。将 `黑圣女_带眨眼.vrm` 内嵌 5 张 4096² JPEG 重采样为 2048² q90 4:4:4 并重打包（仅重写图像 bufferView，几何/骨骼/权重/JSON 其余不变；VRM 22,336,656→14,253,820 字节，-36.2%）；Unity 重导入核对 265 子资产、6 SMR、5 贴图 2048² RGB24、EA_blink、Avatar valid、包围盒不变。`ExportAll`（仅原有 CS0219 warning；Player `Succeeded` 159,733,994 字节，较上次 -54.2%）→ 场景包 52,224,767 字节 / 462 条目；`ExportIntegrated` → 整合包 52,913,542 字节 / 549 条目；4 场景 md5 与磁盘一致（Boot 164ae999 / 01_Hell a573fcbd / 02_Mortal 7ab213c3 / 03_Celestial 05487ed6）；Windows zip 重压 63,039,744 字节、DesignDocs.zip 550,603 字节（不上传）；同步 `README_导出说明.md` 与本说明。
 - 2026-12-25 10:23：第五次整合导出（全部四部分最新进度汇总）。
   - **场景/玩家（李仕远）**：纳入黑圣女角色建模导入（`Art/Models/Saint/`：VRM 22.3MB、FBX 16.2MB、blend 15.2MB、5 张贴图；UniVRM 0.131.3 依赖）与玩家换模（`Player.prefab` 去掉灰盒胶囊/球，嵌套 VRM 作 `Visual`，y=+0.085 脚底落地，挂 `Unity自动眨眼.cs`）；含此前 09:46 的阴影预算优化与 09:21 的门洞修复。
   - **角色/物品/UI（甘洋宾）**：更新到 `0c18663`（演示 `SeedStarterKit` 改为 5 种武器各 1 把 + `icon_wpn_bow.png` 新弓图标，包 644,893 字节）。
