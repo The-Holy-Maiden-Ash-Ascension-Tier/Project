@@ -1,12 +1,12 @@
 # 圣女：灰烬天阶 — 场景灰盒导出包说明
 
-导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复 + 阴影预算掉帧优化 + 黑圣女角色建模导入与玩家换模 + 天界关登神阶梯（27 级 / 高 5.4m） + 人间关场景空间放大**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复 + 阴影预算掉帧优化 + 黑圣女角色建模导入与玩家换模 + 天界关登神阶梯（27 级 / 高 5.4m） + 人间关场景空间放大 + 天界关写实化（湛蓝天顶/白金云海天幕、白纹大理石与浮雕金饰、古典柱列/天使石雕/日轮王座/圣门牌坊）**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 ## 一、包里有什么
 
 | 文件 | 用途 | 给谁 |
 |---|---|---|
-| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、133 个 Prefab（含 4 个敌人占位 Prefab）、35 个数据资产、106 个材质、7 个 Shader、14 张程序化贴图、14 个模型文件（黑圣女 VRM/FBX/blend/5 张贴图 + 4 个程序化网格）、48 个运行时脚本 + 21 个编辑器脚本（共 382 个资源文件） | 要打开工程继续做的队员 |
+| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、133 个 Prefab（含 4 个敌人占位 Prefab）、35 个数据资产、110 个材质、8 个 Shader、16 张程序化贴图、14 个模型文件（黑圣女 VRM/FBX/blend/5 张贴图 + 4 个程序化网格）、48 个运行时脚本 + 21 个编辑器脚本（共 389 个资源文件） | 要打开工程继续做的队员 |
 | `ShengNvGreybox_Windows_x64.zip` | 可直接运行的 Windows 64 位灰盒程序（解压后运行 `ShengNvGreybox.exe`） | 只想试玩/看流程的人 |
 | `DesignDocs.zip` | 设计文档：场景设计（含 12.5–12.14 地狱关写实化/曲折主街/战斗空间/敌人占位/视觉调参/火把/硫磺火/动态岩浆/提亮/装饰物件、**13 人间关写实化**）、资源架构规范、资源架构图 | 所有人 |
 
@@ -183,6 +183,12 @@
 - 19 盏街灯、11 棵树、19 个道具、6 枯树/12 瓦砾/17 枯草与 `NPC_baker`、`NPC_flagmaker`、`Item_old_flag`、`Item_bishop_seal_order`、`L_Bakery/L_Flagmaker` 外移到新边界；检查点与其余交互物坐标不变。
 - 导出（12-25 11:14）：`ShengNvGreybox_UnityPackage.unitypackage` **52,238,560 字节**（463 资源 / 133 Prefab）；`ShengNv_GroupIntegrated_UnityPackage.unitypackage` **52,927,420 字节**（550 资源）；Windows Player 159,780,442 字节，Windows zip **62,885,825 字节**；`DesignDocs.zip` 重压；两包内 `02_Mortal.unity` md5 与工程一致（`d2ec5bff…`）。
 
+**17. 天界关 `03_Celestial` 写实化（12-25 11:2x）**
+- 贴图 / 着色器 / 材质：新增 `tex_marble.png`（象牙白底 + 灰蓝/暖金矿脉 + 细晶，14→**16** 张贴图）与 `tex_gold_ornate.png`（锤揲金箔浮雕格 + 金砂高光）；新增 `Art/Shaders/CelestialSkybox.shader`（`ShengNv/CelestialSkybox`，Shader 7→**8**）：湛蓝天顶 → 亮天蓝中层 → 金白地平线 + 白金积云 + 圣光太阳/云隙圣光 + 地平线以下翻涌**白金云海**；`MaterialLibrary` 天界大理石/象牙/蓝灰/金/暗金/天使材质改为 `Textured(LitTriplanar)`（材质 106→**110**，新增 `CelestialMarbleLight / CelestialGoldDark / CelestialSkybox / CelestialPostFx`），`CelestialGlow` 提亮暖白。总资源 382→**389**。
+- 元素 Prefab：`StairPillar / CorridorColumn / HallColumn` 重建为古典大理石柱（方础 + 金线圆盘线脚 + 柱身 + 8 附柱 + 金箍 + 钟形柱头 + 方冠板，阶梯柱顶 7.4m 加金球顶饰）；`AngelStatue` 重建为阶梯石座上的合掌带翼天使石雕（羽片双翼 + 发光光轮）；`Scale_Celestial` 加双层石座/悬链盘/左盘白羽右盘金砝码；`Throne_Empty` 加三层金边台阶、高背金壁柱、日轮浮雕与金球顶饰。
+- 场景模块：`Celestial_Ground` 加 5m 宽象牙神道 + 金边/6 道横向金带 + 两侧 x ±19.1 金压顶矮石栏；`Celestial_Stairs` 台阶金包边/中轴金带 + 金旗杆；`Celestial_Corridor` 柱顶加连续额枋/金饰带/象牙檐口 + 4 道横梁与 4 盏圣光吊灯；`Celestial_Hall` 加圆台金环、中心日轮徽章（金盘/象牙盘/8 金辐）与 4 根柱顶圣光球；`Celestial_AscensionStairs` 侧地台加象牙镶板金框与 4 盏圣光路灯（台阶/碰撞不变）；`Celestial_Gate` 重做为大理石 + 金饰牌坊（12.6m 主门柱 + 金柱础/镶板/柱头 + 门楣 + 日轮圣徽 + 金十星顶饰约 18.3m + 发光门芯金格栅）；`CelestialLevelBuilder` 主光改暖金白 1.20（软阴影）+ 冷蓝天光补光 0.36，7 盏点光暖白加强，`FX_LightMotes` 5 处，主相机挂 `CinematicPost(CelestialPostFx)`；`Atmo_Celestial` 改亮天光环境/薄雾并挂 `CelestialSkybox`，`Level_03_Celestial` 标题副标题更新。
+- 导出（12-25 11:38）：`ShengNvGreybox_UnityPackage.unitypackage` **52,942,750 字节**（470 条目 = 412 文件 + 58 目录）；`ShengNv_GroupIntegrated_UnityPackage.unitypackage` **53,632,344 字节**（557 条目 = 486 文件 + 71 目录）；Windows Player 160,936,922 字节，Windows zip **63,453,561 字节**（156 文件 + 16 目录）；`DesignDocs.zip` 重压；两包内 `03_Celestial.unity` md5 与工程一致（`5b10dd21…`）。
+
 ## 六、想改内容 / 重新生成
 
 - 改文字、旗标、交互半径：`Assets/_Project/Data/Interactables/*.asset`
@@ -207,6 +213,6 @@
 ## 七、当前边界
 
 - 玩家控制体已换成黑圣女 VRM 模型并带自动眨眼（§五-13），但**模型没有动作/动画片段**（无 AnimatorController，站立滑行）；NPC/Boss 仍是占位，拾取物是发光小方块；路上的小怪/精英目前只是 `Prefabs/Enemies/` 的占位物体（`EnemyPlaceholder`），不会移动或攻击。
-- 地狱关与人间关已做写实化（地狱：血月暗红熔岩；人间：蓝灰暮色中世纪城镇）；天界关仍为灰盒体量（已加 27 级登神阶梯与抬高 5.4m 的审判庭，见 §五-15）。
+- 地狱关与人间关已做写实化（地狱：血月暗红熔岩；人间：蓝灰暮色中世纪城镇）；天界关已写实化（湛蓝天顶/白金云海天幕、白纹大理石与浮雕金饰、古典柱列/天使石雕/日轮王座/圣门牌坊、暖金日光与泛光，含 27 级登神阶梯与抬高 5.4m 的审判庭，见 §五-15/17）。
 - 人间关新建筑/场景件由生成器重建，不要手工改 `House_Mortal_*` 或 `Prefabs/Modules/Mortal/*`（重跑 Build All 会覆盖）。
 - 进度只存内存，尚未做存档。
