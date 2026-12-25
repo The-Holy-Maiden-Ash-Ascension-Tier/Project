@@ -1,12 +1,12 @@
 # 圣女：灰烬天阶 — 场景灰盒导出包说明
 
-导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复 + 阴影预算掉帧优化 + 黑圣女角色建模导入与玩家换模**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复 + 阴影预算掉帧优化 + 黑圣女角色建模导入与玩家换模 + 天界关登神阶梯（27 级 / 高 5.4m） + 人间关场景空间放大**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 ## 一、包里有什么
 
 | 文件 | 用途 | 给谁 |
 |---|---|---|
-| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、132 个 Prefab（含 4 个敌人占位 Prefab）、35 个数据资产、106 个材质、7 个 Shader、14 张程序化贴图、14 个模型文件（黑圣女 VRM/FBX/blend/5 张贴图 + 4 个程序化网格）、48 个运行时脚本 + 21 个编辑器脚本（共 381 个资源文件） | 要打开工程继续做的队员 |
+| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、133 个 Prefab（含 4 个敌人占位 Prefab）、35 个数据资产、106 个材质、7 个 Shader、14 张程序化贴图、14 个模型文件（黑圣女 VRM/FBX/blend/5 张贴图 + 4 个程序化网格）、48 个运行时脚本 + 21 个编辑器脚本（共 382 个资源文件） | 要打开工程继续做的队员 |
 | `ShengNvGreybox_Windows_x64.zip` | 可直接运行的 Windows 64 位灰盒程序（解压后运行 `ShengNvGreybox.exe`） | 只想试玩/看流程的人 |
 | `DesignDocs.zip` | 设计文档：场景设计（含 12.5–12.14 地狱关写实化/曲折主街/战斗空间/敌人占位/视觉调参/火把/硫磺火/动态岩浆/提亮/装饰物件、**13 人间关写实化**）、资源架构规范、资源架构图 | 所有人 |
 
@@ -170,6 +170,19 @@
 **14. 同步甘洋宾演示数据更新（12-25 09:44，物品与UI 包 0c18663）**
 - `GameManager.SeedStarterKit()` 演示背包从 5 件防具改为 5 种武器各 1 把（长剑 / 战斧 / 战锤 / 长弓 / 十字弩，均普通；连已穿长剑共 19.5 / 60）；`icon_wpn_bow.png` 更新为新弓图标（19,629 字节）；同步 `甘洋宾（角色物品和UI）/README.md`。
 
+**15. 天界关 Boss 前新增「登神阶梯」并延长 3 倍（12-25 11:00）**
+- 位置：`03_Celestial` 审判回廊（z 30..63）之后、Boss `Boss_angel`（z 90）之前，新模块 `Celestial_AscensionStairs`（`Assets/_Project/Prefabs/Modules/Celestial/`）。
+- 阶梯：12m 宽大理石台阶 **27 级**（每级高 0.2m / 深 0.6m，总深 16.2m、总高 5.4m，z 63.2→79.4）；踏面金色中轴神道 + 立面金包边；两侧实心地台（x ±6..±16，高 5.4m，带金色压顶/正面金饰带）与梯脚一对 `StairPillar`（±7.6, 0, 62.4）。单级步高 0.2m < `CharacterController.stepOffset` 0.35m，可正常步行上下。
+- 审判庭整体抬高 **5.4m**（`AreaPrefabBuilder.CelestialHallRaise`）：`Celestial_Hall` 圆台（直径 26m，中心 z 93，z 80..106）、4 根 `HallColumn`、`Throne_Empty`、2 座 `Scale_Celestial` 全部坐在 5.4m 地台顶面（z 79.4..111，x ±16）；`Celestial_Gate` 实例随抬到 (0,5.4,110)；Boss/两个最终选择/2 件拾取物/`L_Hall_1/2`/`L_Gate` 均随 `hallY=5.4` 自动抬升；`L_Ascension` 移到 (0,10,72)（冷白 1.3 / 范围 30）照亮梯道。
+- 回廊让位：`CorridorColumn` 5 对→4 对（z 34/42/50/58）、天使像 3 对→2 对（z 38/52）；检查点「审判庭入口」移到梯脚前 trigger z=61.5 / respawn (0,0.1,60)。
+- 导出（12-25 11:00）：场景包 `ShengNvGreybox_UnityPackage.unitypackage` **52,238,830 字节**（463 资源文件 + 133 Prefab）；整合包 `ShengNv_GroupIntegrated_UnityPackage.unitypackage` **52,927,843 字节**（550 资源文件）；Windows Player 159,795,098 字节，Windows zip **62,886,702 字节**；`DesignDocs.zip` **552,775 字节**。两版包内 `03_Celestial.unity` md5 与工程一致（`e3dac4b7…`）。
+
+**16. 人间关场景空间整体放大（12-25 11:1x）**
+- 主街 `Street_Mortal` 8→**12m 宽**（民居/店铺 x ±8→±10、边界墙 ±6.3），小广场 14×14→**24×14**（广场楼 ±15.5）；旧教堂废墟院子 20×30→**24×30**、北出口 12m；废墟→居住区走廊 8→12m。
+- 人间火刑场 `BurningGround_Mortal` 30×30→**38×38**（z 140..178，x ±19，门洞 8→12m）；南墙直接接主街 z=140，主街→火刑场 4m 走廊 `Link_ResidentialToBurning` 不再装配；孤儿院院子 20×20→**24×20**（东扩到 x=14，南侧由火刑场 6m 高北墙 12m 门洞围合），院门仍在北墙 x 1..7；孤儿院→新大教堂前院大道 14→**20m 宽**（x ±10，对齐 18m 教堂台阶）；`Prop_LaundryLine` 加宽到 12m。
+- 19 盏街灯、11 棵树、19 个道具、6 枯树/12 瓦砾/17 枯草与 `NPC_baker`、`NPC_flagmaker`、`Item_old_flag`、`Item_bishop_seal_order`、`L_Bakery/L_Flagmaker` 外移到新边界；检查点与其余交互物坐标不变。
+- 导出（12-25 11:14）：`ShengNvGreybox_UnityPackage.unitypackage` **52,238,560 字节**（463 资源 / 133 Prefab）；`ShengNv_GroupIntegrated_UnityPackage.unitypackage` **52,927,420 字节**（550 资源）；Windows Player 159,780,442 字节，Windows zip **62,885,825 字节**；`DesignDocs.zip` 重压；两包内 `02_Mortal.unity` md5 与工程一致（`d2ec5bff…`）。
+
 ## 六、想改内容 / 重新生成
 
 - 改文字、旗标、交互半径：`Assets/_Project/Data/Interactables/*.asset`
@@ -194,6 +207,6 @@
 ## 七、当前边界
 
 - 玩家控制体已换成黑圣女 VRM 模型并带自动眨眼（§五-13），但**模型没有动作/动画片段**（无 AnimatorController，站立滑行）；NPC/Boss 仍是占位，拾取物是发光小方块；路上的小怪/精英目前只是 `Prefabs/Enemies/` 的占位物体（`EnemyPlaceholder`），不会移动或攻击。
-- 地狱关与人间关已做写实化（地狱：血月暗红熔岩；人间：蓝灰暮色中世纪城镇）；天界关仍为灰盒体量。
+- 地狱关与人间关已做写实化（地狱：血月暗红熔岩；人间：蓝灰暮色中世纪城镇）；天界关仍为灰盒体量（已加 27 级登神阶梯与抬高 5.4m 的审判庭，见 §五-15）。
 - 人间关新建筑/场景件由生成器重建，不要手工改 `House_Mortal_*` 或 `Prefabs/Modules/Mortal/*`（重跑 Build All 会覆盖）。
 - 进度只存内存，尚未做存档。
