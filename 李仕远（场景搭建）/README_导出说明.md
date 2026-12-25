@@ -1,12 +1,12 @@
 # 圣女：灰烬天阶 — 场景灰盒导出包说明
 
-导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复 + 阴影预算掉帧优化**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复 + 阴影预算掉帧优化 + 黑圣女角色建模导入与玩家换模**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 ## 一、包里有什么
 
 | 文件 | 用途 | 给谁 |
 |---|---|---|
-| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、132 个 Prefab（含 4 个敌人占位 Prefab）、35 个数据资产、106 个材质、7 个 Shader、14 张程序化贴图、4 个程序化网格、16 个运行时脚本 + 21 个编辑器脚本（共 339 个资源文件） | 要打开工程继续做的队员 |
+| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、132 个 Prefab（含 4 个敌人占位 Prefab）、35 个数据资产、106 个材质、7 个 Shader、14 张程序化贴图、14 个模型文件（黑圣女 VRM/FBX/blend/5 张贴图 + 4 个程序化网格）、48 个运行时脚本 + 21 个编辑器脚本（共 381 个资源文件） | 要打开工程继续做的队员 |
 | `ShengNvGreybox_Windows_x64.zip` | 可直接运行的 Windows 64 位灰盒程序（解压后运行 `ShengNvGreybox.exe`） | 只想试玩/看流程的人 |
 | `DesignDocs.zip` | 设计文档：场景设计（含 12.5–12.14 地狱关写实化/曲折主街/战斗空间/敌人占位/视觉调参/火把/硫磺火/动态岩浆/提亮/装饰物件、**13 人间关写实化**）、资源架构规范、资源架构图 | 所有人 |
 
@@ -15,17 +15,24 @@
 1. 用 **Unity 2022.3.62f3c1** 新建一个 3D（**Built-in RP**）空工程（或打开已有工程）。
 2. **把色彩空间设为 Linear**：`Edit → Project Settings → Player → Other Settings → Color Space = Linear`
    （地狱关的天空盒/熔岩/剪影/三向投影着色器与电影感后处理是按 Linear 调的；Gamma 下会明显偏亮或偏暗。）
-3. 菜单 `Assets → Import Package → Custom Package...`，选择 `ShengNvGreybox_UnityPackage.unitypackage`，全选导入。
-4. 把 4 个场景加入 Build Settings（`File → Build Settings`），**顺序必须是**：
+3. **安装 UniVRM 0.131.3**（黑圣女 VRM 模型与 `Unity自动眨眼.cs` 依赖）：在 `Packages/manifest.json` 的 `dependencies` 里加入下面两行，等 Unity 解析完成（需要能访问 GitHub；会自动带上 `com.unity.mathematics` 等依赖）：
+   ```json
+   "com.vrmc.gltf": "https://github.com/vrm-c/UniVRM.git?path=/Packages/UniGLTF#v0.131.3",
+   "com.vrmc.vrm": "https://github.com/vrm-c/UniVRM.git?path=/Packages/VRM10#v0.131.3"
+   ```
+   **不装 UniVRM 直接导入会编译报错**（`Unity自动眨眼.cs` 引用 `UniVRM10`），且 `Player.prefab` 里的黑圣女嵌套模型无法导入。
+4. 菜单 `Assets → Import Package → Custom Package...`，选择 `ShengNvGreybox_UnityPackage.unitypackage`，全选导入。
+5. 把 4 个场景加入 Build Settings（`File → Build Settings`），**顺序必须是**：
    1. `Assets/_Project/Scenes/Boot.unity`
    2. `Assets/_Project/Scenes/01_Hell.unity`
    3. `Assets/_Project/Scenes/02_Mortal.unity`
    4. `Assets/_Project/Scenes/03_Celestial.unity`
-5. 打开 `Boot.unity` 点 Play 即可；也可以直接用菜单 `SceneDesign → 打开关卡场景` 切换四关。
+6. 打开 `Boot.unity` 点 Play 即可；也可以直接用菜单 `SceneDesign → 打开关卡场景` 切换四关。
 
 > 注意：
 > - 不用导入 `Library/`、`Temp/`、`Build/`，包里也没有。
-> - 不依赖任何额外的 Package（不需要 Post Processing / URP / HDRP）；着色器与后处理都在 `Assets/_Project/Art/Shaders` 与 `Scripts/Rendering` 里。
+> - 除 **UniVRM 0.131.3**（第 3 步，黑圣女 VRM 与眨眼脚本需要）外不依赖其他 Package（不需要 Post Processing / URP / HDRP）；自带着色器与后处理都在 `Assets/_Project/Art/Shaders` 与 `Scripts/Rendering` 里。
+- `Art/Models/Saint/黑圣女_可编辑.blend` 只是源文件归档：没装 Blender 时 Unity 仅把它当普通文件，不报错、不参与运行。
 > - 首次导入后如 Project 窗口未显示，右键 `Assets/_Project` → Reimport。
 > - 包内不含 `ProjectSettings`，Input Manager 用默认轴（Horizontal/Vertical/Jump/Mouse X/Y）即可。
 > - 首次在编辑器里打开 `01_Hell`，如果场景偏黑/偏亮，先确认上面第 2 步的 Color Space 是 Linear。
@@ -154,6 +161,15 @@
 - 改动：`Greybox.cs` 新增 `MortalShadowMinSize = 2.0f`、`DisableSmallShadows(root, minSize)`（最大外形尺寸 < 2m 的 MeshRenderer 改为不投影）、`DisableAllShadows(root)`；`MortalHouseBuilder`（民居/广场楼）、`MortalCathedralBuilder`（Front/SideRoom/Nave/Tower/SealDoor 5 个 Prefab）保存前调用 `DisableSmallShadows`；`MortalSceneryBuilder` 的 `MortalSkyline`（543）与 `Prop_MortalStreetLamp`（19×19）全部不投影，树/柴堆/板车/木桶/枯树/瓦砾/枯草仅大件保留投影。
 - 结果：`02_Mortal` 投影渲染器 **4,884 → 1,362（-72%）**；`01_Hell`（2,165）与 `03_Celestial`（165）投影不变；灯光、画质档位、后处理未改。
 
+**13. 黑圣女角色建模导入与玩家换模（12-25）**
+- 模型（邓云飞 v1.0，CC BY-NC 4.0）：`Assets/_Project/Art/Models/Saint/` —— `黑圣女_带眨眼.vrm`（主成品 22.3MB：6 个 SkinnedMeshRenderer / 57,687 顶点 / 5 张 4096² 贴图 / `VRM10/MToon10` / Vrm10Instance + Humanoid Avatar / `EA_blink` 形态键）；`Saint_Blink.fbx`（16.2MB，无动画，5 张 2048² 贴图提取到 `Textures/`）；`黑圣女_可编辑.blend`（15.2MB，仅源文件归档）；`README_黑圣女.md`、`LICENSE.md`。
+- 依赖 UniVRM 0.131.3（`com.vrmc.gltf` + `com.vrmc.vrm`，见 §二 第 3 步）；眨眼脚本 `Assets/_Project/Scripts/Characters/Unity自动眨眼.cs`（MIT，挂在 VRM 根节点，默认 `EA_blink`、2–5s、闭眼 0.09s、睁眼 0.15s、连眨 0.12）。
+- 玩家换模（`ElementPrefabBuilder.BuildSystemPrefabs` → `BuildSaintVisual`）：`Player.prefab` 去掉灰盒胶囊 `Visual` 与球 `Head`，改为嵌套黑圣女 VRM Prefab（名 `Visual`，位置 y=+0.085 让脚底落地，旋转/缩放为单位值，面朝 +Z）；`CharacterController` 与 `ThirdPersonController` 不变；模型没有动画片段，目前静止站姿移动。
+- 体积提示：VRM 的 4096² 贴图在 Windows Player 中未压缩，`sharedassets1.assets` 约 260MB，Windows 构建 333MB / zip 113,953,642 字节（原 ~86MB / 32.2MB）；场景包 60,303,895 字节、整合包 60,992,275 字节（原 ~4.4–5.1MB）。如需瘦身，可降低 VRM 贴图 Max Size 或后续换成压缩纹理。
+
+**14. 同步甘洋宾演示数据更新（12-25 09:44，物品与UI 包 0c18663）**
+- `GameManager.SeedStarterKit()` 演示背包从 5 件防具改为 5 种武器各 1 把（长剑 / 战斧 / 战锤 / 长弓 / 十字弩，均普通；连已穿长剑共 19.5 / 60）；`icon_wpn_bow.png` 更新为新弓图标（19,629 字节）；同步 `甘洋宾（角色物品和UI）/README.md`。
+
 ## 六、想改内容 / 重新生成
 
 - 改文字、旗标、交互半径：`Assets/_Project/Data/Interactables/*.asset`
@@ -177,7 +193,7 @@
 
 ## 七、当前边界
 
-- 正式角色模型、动作、战斗、敌人 AI、音频均未接入；玩家与 NPC/Boss 仍是胶囊/方块占位，拾取物是发光小方块；路上的小怪/精英目前只是 `Prefabs/Enemies/` 的占位物体（`EnemyPlaceholder`），不会移动或攻击。
+- 玩家控制体已换成黑圣女 VRM 模型并带自动眨眼（§五-13），但**模型没有动作/动画片段**（无 AnimatorController，站立滑行）；NPC/Boss 仍是占位，拾取物是发光小方块；路上的小怪/精英目前只是 `Prefabs/Enemies/` 的占位物体（`EnemyPlaceholder`），不会移动或攻击。
 - 地狱关与人间关已做写实化（地狱：血月暗红熔岩；人间：蓝灰暮色中世纪城镇）；天界关仍为灰盒体量。
 - 人间关新建筑/场景件由生成器重建，不要手工改 `House_Mortal_*` 或 `Prefabs/Modules/Mortal/*`（重跑 Build All 会覆盖）。
 - 进度只存内存，尚未做存档。
