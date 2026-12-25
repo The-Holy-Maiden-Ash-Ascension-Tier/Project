@@ -7,6 +7,7 @@
 | 文件 | 用途 |
 |---|---|
 | `ShengNv_GroupIntegrated_UnityPackage.unitypackage` | 小组整合全量资源包（53,906,547 字节 / 约 51.4 MB，589 个条目 = 518 文件 + 71 目录）：`Assets/_Project`（场景 + 黑圣女角色模型 VRM/FBX/blend + 自动眨眼脚本 + 战斗/流程/存档脚本）+ `Assets/Items`、`Assets/Configs`、`Assets/Resources`（角色/物品/背包 UI/配置表/21 张物品图标），一次导入即可跑通；**需要 UniVRM 0.131.3**（见 §二 第 3 步） |
+| `ShengNv_Patch_20261225_ShopAndCombat.unitypackage` | **增量补丁**（63,845 字节 / 64 条目 = 16 文件 + 16 目录，2026-12-25 23:12 导出）：交易系统（面包店老板娘 = 药水商人）+ 战斗输入联动 + 口袋药水绑定；**必须在主包之后导入**，详见 §七 |
 | `README_整合包导入说明.md` | 本说明 |
 
 各部分的单独包与各自详细说明仍在仓库对应文件夹里：
@@ -111,3 +112,39 @@
 - 2026-12-25 09:21：第三次整合导出（仅刷新场景部分）。纳入 09:15 `02_Mortal` 新大教堂前厅→侧室门洞修复（`MortalCathedralBuilder.cs`：西墙室内壁柱跳过正中一根、新增 `Narthex_Wall_W_SideTop` 封住门楣上方缺口、侧室 `Ceiling` 收至 x -12.6 不再穿墙挑出）；`ExportAll`（`BuildAll` + Player 打包 Succeeded 86,521,328 字节 + 场景包 4,381,341 字节 / 425 条目）与 `ExportIntegrated` 均通过（仅原有 1 条 CS0219 警告，无 error / 异常）；整合包 512 条目 / 5,061,632 字节，4 个场景 md5 与磁盘一致；同步重出 `李仕远（场景搭建）/` 场景包与其 README。
 - 2026-12-25 08:56：第二次整合导出。场景部分 = 12-24 人间关提亮版（08:55 重新 `BuildAll`，4 个场景 md5 与磁盘一致）；角色/物品/配置表 = 甘洋宾 12-25 01:05 版（cdfac70：21 张图标、背包 UI 调整、演示数据改为 5 件防具）；战斗/流程/存档 = 黄梓镰 12-24 16:50 版（10fb7f3：31 个脚本，v3 物品存档 + 掉落桥 + 成员 B 模块接入）。导入前 `BuildAll` 通过（无 error / 无警告）。整合包 512 条目 / 5,061,992 字节；同时修正了仓库里黄梓镰新包被上传到嵌套子目录 `黄梓镰（动作）/黄梓镰（动作）/` 的问题。
 - 2026-12-24 16:40：首次整合导出。场景部分 = 人间关提亮版（16:02）；角色/物品/配置表 = 甘洋宾 16:08 版；战斗/流程/存档 = 黄梓镰 15:55 版。整合前已合并两处接入改动（`ThirdPersonController.cs`、`BootMenu.cs`），并通过 `BuildAll` 编译检查（无 error）。
+
+---
+
+## 七、增量补丁 20261225（交易系统 + 战斗联动）
+
+`ShengNv_Patch_20261225_ShopAndCombat.unitypackage`，2026-12-25 23:12 导出，64 条目 = 16 文件 + 16 目录，63,845 字节。**先导主包，再导本补丁**（两包都全选导入；按相同路径与 GUID 覆盖，不会产生重复资源）。
+
+### 1. 内容（16 个文件）
+
+| 模块 | 文件 | 说明 |
+|---|---|---|
+| 交易系统 | `Assets/Items/Scripts/UI/ShopPanel.cs`（新增） | 交易窗口：左「我的所有物」/ 右「可售卖物品」/ 中间两个交易小列表 + 结算金额 |
+| | `Assets/Items/Scripts/Managers/UIManager.cs` | 创建并持有 `ShopPanel`，暴露 `IsShopOpen` |
+| | `Assets/_Project/Scripts/Interaction/SceneInteractable.cs` | 商人台词念完后按 E 打开交易窗口；面板打开时不吃 E |
+| | `Assets/_Project/Scripts/Data/InteractableDef.cs` | 新增 `opensShop` 字段 |
+| | `Assets/_Project/Data/Interactables/Item_npc_baker.asset` | 面包店老板娘 `opensShop: 1` + 第 4 句引导台词 |
+| | `Assets/_Project/Scripts/Editor/SceneDesign/InteractableCatalog.cs` | 目录表新增 `opensShop`（重建场景时不丢字段） |
+| 战斗输入联动 | `Assets/_Project/Scripts/Combat/PlayerCombatController.cs` | 界面接管时普攻/技能/翻滚/格挡全部失效，并取消在手的攻击 |
+| | `Assets/_Project/Scripts/Combat/EnemyController.cs` | 界面接管时敌人停手、作废已起手的前摇（仇恨/冷却保留） |
+| | `Assets/_Project/Scripts/Player/ThirdPersonController.cs` | 移动/视角改为读 `GameManager.InputBlocked`（背包 + 交易窗口都锁） |
+| | `Assets/Items/Scripts/Core/GameManager.cs` | 新增静态 `InputBlocked`（背包 / 交易窗口统一收口） |
+| 口袋药水绑定 | `Assets/Items/Scripts/Domain/EquipmentSlots.cs`、`ItemInstance.cs`、`StatCalculator.cs`、`Managers/EquipmentManager.cs`、`Managers/PotionBeltManager.cs`、`UI/InventoryPanel.cs` | 口袋左/右绑定药水种类、按 Z/X 消耗背包数量、卸下即解绑；口袋可放饰品激活加成 |
+
+### 2. 玩法要点
+
+- 走到**面包店老板娘**面前按 `E`：4 句台词念完后，提示变为 `[E] 交易：面包店老板娘`，再按 `E` 打开交易窗口（`Esc` 关闭）。
+- 左侧点物品 → 放进「将要卖出」；右侧点药水 → 放进「将要买入」；点交易栏里的物品可以拿回 1 件。
+- 结算金额：**正数 = 交易后你净得金币，负数 = 从你金币里扣**；余额不足时金额正上方显示「你没有足够的金币」，交易被拦下。
+- 商人**没有金币上限**、什么都收（按物品表售价折算）；买入受背包负重限制。
+- 交易窗口/背包打开时：角色不能移动、不能攻击、不能按 Z/X 喝药、敌人停手待机。
+
+### 3. 编译与验证
+
+- Unity 2022.3.62f3c1 重新编译 `Assembly-CSharp.dll` 通过，Console 无 `error CS`（2026-12-25 23:08）。
+- 补丁不含场景 / 美术 / 配置表改动：`02_Mortal` 场景里的 `NPC_baker` 实例无需重建，导入后直接生效（`opensShop` 字段未勾选时也会按 `id == "npc_baker"` 兜底）。
+
