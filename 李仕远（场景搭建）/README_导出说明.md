@@ -1,12 +1,12 @@
 # 圣女：灰烬天阶 — 场景灰盒导出包说明
 
-导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复 + 阴影预算掉帧优化 + 黑圣女角色建模导入与玩家换模 + 天界关登神阶梯（27 级 / 高 5.4m） + 人间关场景空间放大 + 天界关写实化（湛蓝天顶/白金云海天幕、白纹大理石与浮雕金饰、古典柱列/天使石雕/日轮王座/圣门牌坊）+ 天界关边界空气墙（四面不可见碰撞体，防止走出地图边缘掉落）+ 天界关 Boss 战区域（审判庭）放大（地台 48×48、圆台直径 39、登神阶梯加宽到 16m，面积约翻倍）**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复 + 阴影预算掉帧优化 + 黑圣女角色建模导入与玩家换模 + 天界关登神阶梯（27 级 / 高 5.4m） + 人间关场景空间放大 + 天界关写实化（湛蓝天顶/白金云海天幕、白纹大理石与浮雕金饰、古典柱列/天使石雕/日轮王座/圣门牌坊）+ 天界关边界空气墙（四面不可见碰撞体，防止走出地图边缘掉落）+ 天界关 Boss 战区域（审判庭）放大（地台 48×48、圆台直径 39、登神阶梯加宽到 16m，面积约翻倍）+ 人间关战斗区域占位一期（10 组 39 只：猛兽/堕落骑士/贵族军队/邪教团，灰盒占位无 AI、孤儿院保持安全屋）+ 人间关部分房屋与场景遭到破坏（主街 8 栋民居改为受损/倒塌变体、广场东楼受损、火刑场东西围墙各塌一段，见 §五-21）+ 人间关战斗区远离 NPC（10 组 39 只敌人重排，全部距 4 个 NPC ≥21m；主街 40–94 市集区与孤儿院 178–198 不摆怪，见 §五-22）**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 ## 一、包里有什么
 
 | 文件 | 用途 | 给谁 |
 |---|---|---|
-| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、133 个 Prefab（含 4 个敌人占位 Prefab）、35 个数据资产、110 个材质、8 个 Shader、16 张程序化贴图、14 个模型文件（黑圣女 VRM/FBX/blend/5 张贴图 + 4 个程序化网格）、48 个运行时脚本 + 21 个编辑器脚本（共 389 个资源文件） | 要打开工程继续做的队员 |
+| `ShengNvGreybox_UnityPackage.unitypackage` | `Assets/_Project` 全量资源：4 个场景、153 个 Prefab（含 15 个敌人占位 Prefab：地狱 4 + 人间 11；9 个民居受损/倒塌变体）、35 个数据资产、121 个材质、8 个 Shader、16 张程序化贴图、14 个模型文件（黑圣女 VRM/FBX/blend/5 张贴图 + 4 个程序化网格）、48 个运行时脚本 + 22 个编辑器脚本（共 421 个资源文件） | 要打开工程继续做的队员 |
 | `ShengNvGreybox_Windows_x64.zip` | 可直接运行的 Windows 64 位灰盒程序（解压后运行 `ShengNvGreybox.exe`） | 只想试玩/看流程的人 |
 | `DesignDocs.zip` | 设计文档：场景设计（含 12.5–12.14 地狱关写实化/曲折主街/战斗空间/敌人占位/视觉调参/火把/硫磺火/动态岩浆/提亮/装饰物件、**13 人间关写实化**）、资源架构规范、资源架构图 | 所有人 |
 
@@ -200,6 +200,28 @@
 - 玩法物件：`Boss_angel` (0,5.4,96)、`Choice_burn/stop` (∓4.8,5.4,109.5)、`Item_broken_scale_needle` (9.6,6.3,102.3)、`Item_angel_roster` (-3,6.4,110.5)；`Item_blank_prayer`、3 个检查点与 respawn、回廊/入口阶梯、流程逻辑不变。灯光：`L_Hall_1/2/3` 三盏（z 88/104/119，1.45/范围 38），`L_Gate` (0,13.4,124)；`FX_LightMotes` 审判庭两处移到 z 100 / 124。
 - 导出（12-25 15:1x）：`ShengNvGreybox_UnityPackage.unitypackage` **52,946,680 字节**（470 条目）；`ShengNv_GroupIntegrated_UnityPackage.unitypackage` **53,636,300 字节**（557 条目）；Windows Player 160,942,186 字节，Windows zip **63,455,246 字节**（156 文件 + 16 目录）；`DesignDocs.zip` **562,045 字节**（含 §13.22）。
 
+**20. 人间关战斗区域占位（一期，12-25 15:3x）**
+- 新增 11 个敌人占位 Prefab（`Assets/_Project/Prefabs/Enemies/`，`EnemyPlaceholder` tier/title，纯装饰无碰撞无 AI）：`Mob_MortalWolf` 饿狼、`Mob_MortalBoar` 獠牙野猪、`Elite_AlphaWolf` 头狼、`Mob_FallenSquire` 堕落侍从、`Elite_FallenKnight` 堕落骑士、`Mob_NobleFootman` 贵族步兵、`Mob_NobleCrossbow` 贵族弩手（无远程 AI，仅持弩模型）、`Elite_NobleCaptain` 贵族队长、`Mob_CultFanatic` 邪教徒、`Elite_CultInquisitor` 邪教审判官、`Elite_CultPreacher` 邪教祭司；新增 11 个 Characters 材质（Prefab 133→**144**、材质 110→**121**、`_Project` 389→**411** 文件）。
+- `02_Mortal` 摆放 **10 组 39 只**（`Gameplay/Enemies`，`groupId`/`order`）：`mortal_ruins_den` 旧教堂废墟（z 21.5–25.5，狼2+野猪1）、`mortal_link_boars` 连接走廊（z 34.5–35.8，野猪1+狼1）、`mortal_street_wolves` 主街前段（z 48.5–55.5，狼4）、`mortal_plaza_pack` 小广场北半（z 86–90，头狼1+狼4）、`mortal_street_knights` 主街后段（z 102–110，堕落骑士1+侍从2）、`mortal_street_knights_rear` 主街北哨（z 127–129，堕落骑士1+侍从1）、`mortal_pyre_vanguard` 火刑场南半（z 153–166，步兵4+弩手2）、`mortal_pyre_captain` 火刑场北阵（z 166.5–168.5，贵族队长1+步兵2）、`mortal_forecourt_cult` 前院大道（z 203–213，邪教徒4+审判官1）、`mortal_nave_ritual` 中殿圣坛前（z 245–250，邪教徒4+审判官1+祭司1）。
+- **孤儿院（z 178–198）保持安全屋不摆怪**；入口阶梯/回廊/档案库内/双印门与 Boss 房不摆怪；全部避开 NPC、可拾取物、街灯/树/道具、火刑柱、中殿长椅（z 230–242.5）与束柱（x ±5.5）、检查点 respawn；流程/存档/交互逻辑未改。
+- **注**：以上 10 组的落位/部分组名已在 §五-22 重排（全部远离 NPC ≥21m），当前生效位置以 §五-22 为准。
+- 导出（12-25 15:3x）：`ShengNvGreybox_UnityPackage.unitypackage` **53,004,279 字节**（492 条目 = 434 文件 + 58 目录）；`ShengNv_GroupIntegrated_UnityPackage.unitypackage` **53,696,813 字节**（579 条目 = 508 文件 + 71 目录）；Windows Player 161,268,898 字节，Windows zip **63,492,895 字节**（156 文件 + 16 目录）；`DesignDocs.zip` **564,978 字节**（含 §13.23）。
+
+**21. 人间关部分房屋与场景遭到破坏（12-25 15:5x）**
+- 主街两侧 14 栋民居中 **8 栋** + 小广场东楼 **1 座** 改用受损/倒塌变体（新增 `Scripts/Editor/SceneDesign/MortalRuinBuilder.cs`，与 `MortalHouseBuilder.cs` 同 partial 类）：`House_Mortal_A_Ruin1`（西 48 重度）、`House_Mortal_C_Ruin1`（东 48 轻度）、`House_Mortal_D_Ruin1`（东 60 轻度）、`House_Mortal_A_Ruin2`（西 72 重度）、`House_Mortal_B_Ruin1`（西 96 轻度）、`House_Mortal_D_Ruin2`（东 96 重度）、`House_Mortal_D_Ruin3`（东 121 轻度）、`House_Mortal_A_Collapse`（西 133 倒塌）、`PlazaBuilding_Mortal_E_Ruin`（广场东楼轻度）。**保持完整**：西 60 面包房、西 108 / 西 121（档案库两侧）、东 72 旗匠铺、东 108、东 133、广场西楼。
+- 破坏三档：**轻度** = 临街屋坡檐口缺角（露深色望板 + 断椽 + 残瓦）、受损窗间上排窗被砸碎（残框 + 碎玻璃）、墙面斜裂缝、墙脚碎瓦落石与断梁；**重度** = 受损端屋坡塌去大半、受损窗间上层整间炸开成黑洞（断楼板梁、吊椽、锯齿残墙皮、露出木骨）、成堆瓦砾断梁与落地墙皮；**倒塌** = 只剩带碰撞的底层残墙（临街线最低 1.55m、塌口由大块砌体堵住最高 1.90m，跳不过去）+ 原位置独立矗立石烟囱（约 6m、无烟）+ 焦黑地面 + 3 块塌落屋面板 / 4 根断椽 / 10 块室内瓦砾 / 向街面溢出的碎石。受损变体无炊烟粒子；占地、朝向、底层碰撞与原地基一致；9 个变体与完整房屋由同一生成器产出（仅 `level` / `dmgSide` 参数不同）。
+- 落位（`AreaPrefabBuilder.BuildStreet` 用 `mortalWestByIndex / mortalEastByIndex` 按街段索引选变体）：民居/广场楼同名替换，位置、门牌名（`Shop_Bakery / Shop_Flagmaker`）不变。
+- **场景级破坏**：人间火刑场 `BurningGround_Mortal` 东西围墙各塌一段（`AreaPrefabBuilder.BuildCollapsedYardWall`）：东墙 z 152.8..158.2、西墙 z 162.1..166.9 由 6m 整高塌成 4 段高低错落的矮墙（东 2.05–2.82m、西 2.25–3.02m，顶上加断口压石，墙脚内侧散落塌落砌体与压顶石）；矮墙段仍全部带碰撞（最矮 2.05m，跳不过去），围墙仍封闭；地狱火刑场不受影响。`MortalLevelBuilder` 追加 5 处 `Prop_MortalRubble`（12→17 处：`(-5.40,44.6)`、`(5.42,46.6)`、`(5.42,62.8)`、`(5.40,90.8)`、`(-5.25,128.6)`），避开 NPC / 街灯 / 道具 / 敌人占位。
+- 资源统计：Prefab 144→**153**（+9 民居变体）、材质 121（不变）、编辑器脚本 21→**22**（`MortalRuinBuilder.cs`）、`_Project` 411→**421** 文件；场景 md5：Boot `c3e98c79`、01_Hell `7e96dfc3`、02_Mortal `b2679678`、03_Celestial `f5b1eb36`。
+- 导出（12-25 15:5x）：`ShengNvGreybox_UnityPackage.unitypackage` **53,212,224 字节**（502 条目 = 444 文件 + 58 目录）；`ShengNv_GroupIntegrated_UnityPackage.unitypackage` **53,906,410 字节**（589 条目 = 518 文件 + 71 目录）；Windows Player 161,299,466 字节，Windows zip **63,517,565 字节**（156 文件 + 16 目录）；`DesignDocs.zip` **568,540 字节**（含 §13.24）。
+
+**22. 人间关战斗区远离 NPC 区（12-25 16:1x）**
+- 只重排 `02_Mortal` 的 10 组 39 只敌人占位位置（数量/种类/组内容不变，未增删 Prefab/材质/脚本，未改 NPC 坐标与流程）：**39 只距 4 个 NPC（面包师 -5.2,60 / 旗匠 5.1,72 / 书记官 -14.5,115 / 修士 0,186）全部 ≥21m**（调整前最小 7.96m）。主街 40..94（面包房 / 旗匠铺 / 小广场 77..91）整段留空作 NPC 市集缓冲区，旧档案库支路与孤儿院 178..198 仍不摆怪。
+- 重排对照（世界坐标 x,z；旧→新）：`mortal_ruins_den` 不变（废墟 21.5–25.5，3 只）；原 `mortal_street_wolves` 主街 48.5–55.5（距面包师 8m）→ 改名 `mortal_ruins_wolves` 移到废墟北段 27.2–29.1（4 只，距面包师 31m+）；`mortal_link_boars` 走廊 34.5–35.8 → 32.6–33.2（2 只）；原 `mortal_plaza_pack` 小广场 86–90（距旗匠 14.7m）→ 改名 `mortal_alpha_wolf_pack` 移到主街北口废屋街段 94.6–97.8（头狼 1 + 狼 4，距书记官 21.4m+ / 旗匠 22.9m+）；`mortal_street_knights` 102–107.5 街心 → 100–104.6 东偏（骑士 + 2 侍从，距书记官 21.5m+）；`mortal_street_knights_rear` 127–129 → 131.6–132.6（骑士 + 侍从，距书记官 21.1m+）；`mortal_pyre_vanguard` 弩手 (±7.5,166) → (±9.0,161.8)，步兵微收至 152.6–158.0（6 只，距修士 25.8m+）；`mortal_pyre_captain` 166.5–168.5 → 163.0–164.4（队长 z=164.4，距修士 21.6m+）；`mortal_forecourt_cult` 203–213 → 208.0–213.4（5 只，距修士 22.4m+，距孤儿院北墙 9.7m）；`mortal_nave_ritual` 不变（245–250，6 只）。
+- 敌人两两最近间距 ≥2.48m；距街灯 / 树 / 道具 / 瓦砾均 >2.2m；距火刑柱最近 5.4m；离检查点物体均 >2.8m（审判官 z=213.4 距前厅检查点 trigger 216.2 约 2.8m）。
+- 资源统计不变（Prefab 153 / 材质 121 / 编辑器脚本 22 / `_Project` 421），仅 `MortalLevelBuilder.cs` 敌人占位块改动；场景 md5：Boot `4e9e90b4`、01_Hell `0903078a`、02_Mortal `92c55835`、03_Celestial `9f9d7bfd`。
+- 导出（12-25 16:2x）：`ShengNvGreybox_UnityPackage.unitypackage` **53,212,413 字节**（502 条目 = 444 文件 + 58 目录）；`ShengNv_GroupIntegrated_UnityPackage.unitypackage` **53,906,547 字节**（589 条目 = 518 文件 + 71 目录）；Windows Player 161,299,506 字节，Windows zip **63,518,784 字节**（156 文件 + 16 目录）；`DesignDocs.zip` **570,344 字节**（含 §13.25）。
+
 ## 六、想改内容 / 重新生成
 
 - 改文字、旗标、交互半径：`Assets/_Project/Data/Interactables/*.asset`
@@ -207,6 +229,8 @@
 - 改区域几何：`Assets/_Project/Scripts/Editor/SceneDesign/AreaPrefabBuilder.cs`
 - 改地狱场景件 / 贴图：`.../HellSceneryBuilder.cs`、`.../ProceduralTextureBuilder.cs`
 - 改人间民居 / 场景件 / 贴图：`.../MortalHouseBuilder.cs`、`.../MortalSceneryBuilder.cs`、`.../ProceduralTextureBuilder.cs`
+- 改人间敌人占位（位置 / 组名，10 组 39 只，距 NPC ≥21m）：`.../MortalLevelBuilder.cs` 敌人占位块
+- 改人间房屋破坏变体（轻/重/倒塌、落位表）：`.../MortalRuinBuilder.cs`（`RuinSpecs`）、`.../AreaPrefabBuilder.cs`（`BuildStreet` 的 `mortalWestByIndex / mortalEastByIndex`、`BuildCollapsedYardWall`）
 - 改地狱曲折主街（路线/坡道/墙/民居摆放）：`.../HellRouteBuilder.cs`；检查点/灯光/交互摆放：`.../HellLevelBuilder.cs`
 - 改摆放 / 灯光 / 检查点：`.../HellLevelBuilder.cs`、`MortalLevelBuilder.cs`、`CelestialLevelBuilder.cs`
 - 快速切换场景：菜单 `SceneDesign → 打开关卡场景 → Boot / 01_Hell / 02_Mortal / 03_Celestial`
@@ -223,7 +247,8 @@
 
 ## 七、当前边界
 
-- 玩家控制体已换成黑圣女 VRM 模型并带自动眨眼（§五-13），但**模型没有动作/动画片段**（无 AnimatorController，站立滑行）；NPC/Boss 仍是占位，拾取物是发光小方块；路上的小怪/精英目前只是 `Prefabs/Enemies/` 的占位物体（`EnemyPlaceholder`），不会移动或攻击。
+- 玩家控制体已换成黑圣女 VRM 模型并带自动眨眼（§五-13），但**模型没有动作/动画片段**（无 AnimatorController，站立滑行）；NPC/Boss 仍是占位，拾取物是发光小方块；路上的小怪/精英目前只是 `Prefabs/Enemies/` 的占位物体（`EnemyPlaceholder`），不会移动或攻击；12-25 15:3x 起人间关也摆了 10 组 39 只占位敌人（猛兽/堕落骑士/贵族军队/邪教团，§五-20），同样是灰盒占位无 AI；12-25 16:1x 起全部敌人距 NPC ≥21m，主街 40–94 市集区与孤儿院 178–198 不摆怪（§五-22）。
 - 地狱关与人间关已做写实化（地狱：血月暗红熔岩；人间：蓝灰暮色中世纪城镇）；天界关已写实化（湛蓝天顶/白金云海天幕、白纹大理石与浮雕金饰、古典柱列/天使石雕/日轮王座/圣门牌坊、暖金日光与泛光，含 27 级登神阶梯与抬高 5.4m 的审判庭，见 §五-15/17，Boss 区已放大见 §五-19）；天界关可行走区四周已加不可见边界空气墙（§五-18），不会掉出地图。
+- 人间关主街部分房屋已做损坏变体：主街 14 栋民居中 8 栋 + 广场东楼 1 座为受损/倒塌 Prefab（轻/重/倒塌三档，§五-21；其余 6 栋民居与广场西楼保持完整），人间火刑场东西围墙各有一处顶部塌陷缺口；这些变体与围墙塌段由生成器按 `MortalRuinBuilder.cs` / `AreaPrefabBuilder.cs` 重建，重跑 Build All 会覆盖，不要手工改。
 - 人间关新建筑/场景件由生成器重建，不要手工改 `House_Mortal_*` 或 `Prefabs/Modules/Mortal/*`（重跑 Build All 会覆盖）。
 - 进度只存内存，尚未做存档。
