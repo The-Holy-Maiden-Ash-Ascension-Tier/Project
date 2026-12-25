@@ -1,6 +1,6 @@
 # 圣女：灰烬天阶 — 场景灰盒导出包说明
 
-导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复 + 阴影预算掉帧优化**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 ## 一、包里有什么
 
@@ -148,6 +148,11 @@
 **11. 新大教堂前厅→侧室门洞修复（12-25）**
 - 问题：`02_Mortal` 新大教堂前厅（`Cathedral_Front`）西墙通往侧室（`Cathedral_SideRoom`，圣物柜/库房）的门洞（设计 z 205..207，石门套高 4m）被柱子挡住。
 - 修复（`MortalCathedralBuilder.cs`）：① 西墙室内壁柱跳过正中 i=1 一根（`InPilaster_W_1` 连同柱帽/柱础，原正落在门洞中心 z=206），西墙留 2 根、东墙仍 3 根，3 道 `CeilBeam` 不变；② 新增 `Narthex_Wall_W_SideTop`（x=-12.3，z 205..207，y 4..12，厚 0.6），把门洞收到 4m 门套高度并封住上方通天缺口；③ `Cathedral_SideRoom` 的 `Ceiling` 东缘收至 x -12.6（宽 3.7），不再穿过前厅西墙挑出横梁。
+
+**12. 人间关掉帧优化：阴影预算（12-25）**
+- 问题：`02_Mortal` 展开 4,884 个 MeshRenderer（`01_Hell` 2,165 个），其中 4,714 个非 static、几乎全部投影；Ultra 画质（4 级联、阴影距离 150、像素灯 4）下阴影 pass 每帧重画数千装饰盒，导致掉帧。
+- 改动：`Greybox.cs` 新增 `MortalShadowMinSize = 2.0f`、`DisableSmallShadows(root, minSize)`（最大外形尺寸 < 2m 的 MeshRenderer 改为不投影）、`DisableAllShadows(root)`；`MortalHouseBuilder`（民居/广场楼）、`MortalCathedralBuilder`（Front/SideRoom/Nave/Tower/SealDoor 5 个 Prefab）保存前调用 `DisableSmallShadows`；`MortalSceneryBuilder` 的 `MortalSkyline`（543）与 `Prop_MortalStreetLamp`（19×19）全部不投影，树/柴堆/板车/木桶/枯树/瓦砾/枯草仅大件保留投影。
+- 结果：`02_Mortal` 投影渲染器 **4,884 → 1,362（-72%）**；`01_Hell`（2,165）与 `03_Celestial`（165）投影不变；灯光、画质档位、后处理未改。
 
 ## 六、想改内容 / 重新生成
 

@@ -1,12 +1,12 @@
 # 圣女：灰烬天阶 — 小组整合包导入说明
 
-整合导出时间：2026-12-25 09:21　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+整合导出时间：2026-12-25 09:46　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 本文件夹是**小组三部分工作的整合交付**：一个资源包 + 这一份导入说明。
 
 | 文件 | 用途 |
 |---|---|
-| `ShengNv_GroupIntegrated_UnityPackage.unitypackage` | 小组整合全量资源包（5,061,632 字节 / 约 4.83 MB，512 个条目 = 444 文件 + 68 目录）：`Assets/_Project`（场景 + 战斗/流程/存档脚本）+ `Assets/Items`、`Assets/Configs`、`Assets/Resources`（角色/物品/背包 UI/配置表/21 张物品图标），一次导入即可跑通 |
+| `ShengNv_GroupIntegrated_UnityPackage.unitypackage` | 小组整合全量资源包（5,064,626 字节 / 约 4.83 MB，512 个条目 = 444 文件 + 68 目录）：`Assets/_Project`（场景 + 战斗/流程/存档脚本）+ `Assets/Items`、`Assets/Configs`、`Assets/Resources`（角色/物品/背包 UI/配置表/21 张物品图标），一次导入即可跑通 |
 | `README_整合包导入说明.md` | 本说明 |
 
 各部分的单独包与各自详细说明仍在仓库对应文件夹里：
@@ -18,7 +18,7 @@
 
 | 负责人 | 负责内容 | 包内位置 |
 |---|---|---|
-| 李仕远（场景搭建） | 4 个场景与全部场景资源：地狱关（S 形曲折主街、战斗空间、Boss 房 36×40、敌人位置占位、血月暗红写实化、火把/硫磺火口/动态岩浆/装饰物件）、人间关（中世纪城镇写实化：半木构民居、石板路、钟塔远景、街灯/树/炊烟；**破败灰冷氛围 + 已提亮保证看清场景**；孤儿院→大教堂 14m 前院大道；巴洛克暖砂岩三穹顶钟楼大教堂 + 哥特束柱肋拱室内；12-25 修复前厅→侧室门洞被壁柱挡住）、天界关（灰盒）；Prefab/材质/贴图/网格/Shader/数据资产/编辑器构建管线 | `Assets/_Project/` 全量（370 个文件：场景 4、Prefab 132、数据资产/网格 39（数据 35 + 网格 4）、材质 106、Shader 7、贴图 14、脚本 68 = 原 37 + 黄梓镰 31、音频占位） |
+| 李仕远（场景搭建） | 4 个场景与全部场景资源：地狱关（S 形曲折主街、战斗空间、Boss 房 36×40、敌人位置占位、血月暗红写实化、火把/硫磺火口/动态岩浆/装饰物件）、人间关（中世纪城镇写实化：半木构民居、石板路、钟塔远景、街灯/树/炊烟；**破败灰冷氛围 + 已提亮保证看清场景**；孤儿院→大教堂 14m 前院大道；巴洛克暖砂岩三穹顶钟楼大教堂 + 哥特束柱肋拱室内；12-25 修复前厅→侧室门洞被壁柱挡住 + 阴影预算优化，投影渲染器 4,884→1,362）、天界关（灰盒）；Prefab/材质/贴图/网格/Shader/数据资产/编辑器构建管线 | `Assets/_Project/` 全量（370 个文件：场景 4、Prefab 132、数据资产/网格 39（数据 35 + 网格 4）、材质 106、Shader 7、贴图 14、脚本 68 = 原 37 + 黄梓镰 31、音频占位） |
 | 甘洋宾（角色物品和 UI） | 角色/武器/装备/背包系统与配置表：`ShengNv.Items`（GameManager 根管理器、Config/Item/Inventory/Equipment/Character/UIManager、Domain 数据模型、InventoryPanel 背包面板）、配置表 CSV 与 ScriptableObject（装备 85 行 / 武器 25 行 / 角色 11 行 / 词条 7 行 / 掉落 113 行等 11 张表）、物品图标（5 武器 + 16 防具 = 21 张）；接入 `ThirdPersonController`（背包打开时冻结移动/视角）与 `BootMenu`（开始游戏重置背包） | `Assets/Items/`（14 个 .cs）、`Assets/Configs/`（28 文件：11 张 CSV + manifest + 16 个脚本含 ConfigImporter）、`Assets/Resources/`（32 文件：11 个 SO + 21 张图标，`ItemIcons/icon_arm_{head,chest,legs,boots}_{cloth,leather,mail,plate}.png` + 5 张武器图）；`ThirdPersonController.cs`、`BootMenu.cs` 两处接入已合并 |
 | 黄梓镰（动作 / 战斗系统与关卡流程） | 玩家战斗核心（普攻连段/旗帜技能/翻滚/格挡招架）、敌人 AI 与分波遭遇、四位 Boss 专属脚本（守火者/主教/圣女？/审判天使）、主线流程状态机、存档（v3：含背包/装备物品实例，兼容 v1/v2）、灰盒表现占位与自动引导；**成员 B 模块接入**：角色面板→战斗属性、B 武器→默认连段/技能、B 敌人配置→敌人/Boss、B 掉落表→击杀奖励（`LootDropService`）、B 状态表→战斗状态、B 背包装备→v3 存档（`PlayerItemsPersistence`）；31 个脚本 | `Assets/_Project/Scripts/` 下 `Bootstrap/`（2）、`Boss/`（4）、`Combat/`（13，含 `LootDropService.cs`）、`Core/Save/`（5，含 `PlayerItemsPersistence.cs`）、`Flow/`（4）、`Presentation/`（3） |
 
@@ -89,6 +89,7 @@
 
 ## 六、整合记录
 
+- 2026-12-25 09:46：第四次整合导出（仅刷新场景部分）。纳入人间关掉帧优化「阴影预算」（`Greybox.cs` 新增 `DisableSmallShadows/DisableAllShadows`；民居、教堂 5 个 Prefab、`MortalSkyline`/路灯/杂物等保存前关闭小件投影；`02_Mortal` 投影渲染器 4,884→1,362，-72%；`01_Hell`/`03_Celestial` 不变）。`ExportAll`（Player Succeeded 86,521,332 字节；场景包 4,384,263 字节 / 425 条目）与 `ExportIntegrated` 均通过（无 error / 异常；本次无编译警告）；整合包 512 条目 / 5,064,626 字节，4 个场景 md5 与磁盘一致（Boot cba01de3 / 01_Hell 82fbf233 / 02_Mortal 3216ed36 / 03_Celestial 18ef3c48）；同步重出 `李仕远（场景搭建）/` 场景包与 README，本地 `Build/Export` 两个 zip 也重压（Windows 32,237,067 / DesignDocs 546,660，不上传）。
 - 2026-12-25 09:21：第三次整合导出（仅刷新场景部分）。纳入 09:15 `02_Mortal` 新大教堂前厅→侧室门洞修复（`MortalCathedralBuilder.cs`：西墙室内壁柱跳过正中一根、新增 `Narthex_Wall_W_SideTop` 封住门楣上方缺口、侧室 `Ceiling` 收至 x -12.6 不再穿墙挑出）；`ExportAll`（`BuildAll` + Player 打包 Succeeded 86,521,328 字节 + 场景包 4,381,341 字节 / 425 条目）与 `ExportIntegrated` 均通过（仅原有 1 条 CS0219 警告，无 error / 异常）；整合包 512 条目 / 5,061,632 字节，4 个场景 md5 与磁盘一致；同步重出 `李仕远（场景搭建）/` 场景包与其 README。
 - 2026-12-25 08:56：第二次整合导出。场景部分 = 12-24 人间关提亮版（08:55 重新 `BuildAll`，4 个场景 md5 与磁盘一致）；角色/物品/配置表 = 甘洋宾 12-25 01:05 版（cdfac70：21 张图标、背包 UI 调整、演示数据改为 5 件防具）；战斗/流程/存档 = 黄梓镰 12-24 16:50 版（10fb7f3：31 个脚本，v3 物品存档 + 掉落桥 + 成员 B 模块接入）。导入前 `BuildAll` 通过（无 error / 无警告）。整合包 512 条目 / 5,061,992 字节；同时修正了仓库里黄梓镰新包被上传到嵌套子目录 `黄梓镰（动作）/黄梓镰（动作）/` 的问题。
 - 2026-12-24 16:40：首次整合导出。场景部分 = 人间关提亮版（16:02）；角色/物品/配置表 = 甘洋宾 16:08 版；战斗/流程/存档 = 黄梓镰 15:55 版。整合前已合并两处接入改动（`ThirdPersonController.cs`、`BootMenu.cs`），并通过 `BuildAll` 编译检查（无 error）。
