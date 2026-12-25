@@ -1,6 +1,6 @@
 # 圣女：灰烬天阶 — 场景灰盒导出包说明
 
-导出时间：2026-12-24（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
+导出时间：2026-12-25（地狱关：曲折主街 + 战斗空间放大 + Boss 房 36×40 + 敌人位置占位 + 血月暗红写实化；**人间关：中世纪城镇写实化 + 15:5x 破败灰冷氛围（阴云压顶/惨淡日光/去饱和做旧/破窗木板/枯树瓦砾枯草飘尘，暖窗与街灯成为微光）+ 三穹顶钟楼新大教堂 + 哥特室内 + 12-25 前厅→侧室门洞修复**）　引擎版本：Unity 2022.3.62f3c1（LTS / Built-in RP）
 
 ## 一、包里有什么
 
@@ -144,6 +144,10 @@
 - 方向光：主光 `Euler(32,199,0)` (1.0,0.94,0.84)/**1.15** 带阴影 + 冷灰补光 (0.56,0.62,0.72)/**0.55**。
 - 后处理：threshold 1.0 / intensity 0.55 / **exposure 1.08** / saturation 0.86 / contrast 1.03 / tint (0.99,1.0,1.02) / **vignette 0.24**。
 - 材质基色回提一档（仍去饱和做旧）：GroundMortal / WallMortalPlaster / WallMortalStone / WallRuin / RoofMortal / WoodLight / Grass / MortalTimber / MortalDoorWood / MortalFoliage / OrphanageWall。
+
+**11. 新大教堂前厅→侧室门洞修复（12-25）**
+- 问题：`02_Mortal` 新大教堂前厅（`Cathedral_Front`）西墙通往侧室（`Cathedral_SideRoom`，圣物柜/库房）的门洞（设计 z 205..207，石门套高 4m）被柱子挡住。
+- 修复（`MortalCathedralBuilder.cs`）：① 西墙室内壁柱跳过正中 i=1 一根（`InPilaster_W_1` 连同柱帽/柱础，原正落在门洞中心 z=206），西墙留 2 根、东墙仍 3 根，3 道 `CeilBeam` 不变；② 新增 `Narthex_Wall_W_SideTop`（x=-12.3，z 205..207，y 4..12，厚 0.6），把门洞收到 4m 门套高度并封住上方通天缺口；③ `Cathedral_SideRoom` 的 `Ceiling` 东缘收至 x -12.6（宽 3.7），不再穿过前厅西墙挑出横梁。
 
 ## 六、想改内容 / 重新生成
 
