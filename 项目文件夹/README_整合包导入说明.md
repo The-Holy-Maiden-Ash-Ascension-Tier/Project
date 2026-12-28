@@ -8,7 +8,7 @@
 |---|---|
 | `ShengNv_GroupIntegrated_UnityPackage.unitypackage` | 小组整合全量资源包（59,000,542 字节 / 约 56.3 MB，611 个条目 = 535 文件 + 76 目录）：`Assets/_Project`（4 场景（地狱关采用队友 xingfu 的 `Hell_V7_Optimized`）+ 黑圣女 VRM 模型 + 奔跑 FBX + 自动眨眼 + 战斗/流程/存档/奔跑动画脚本）+ `Assets/Items`、`Assets/Configs`、`Assets/Resources`（角色/物品/背包 UI/交易窗口/金币与强化/药水/12 张配置表/23 张物品图标 + 金币图标），一次导入即可跑通；**需要 UniVRM 0.131.3**（见 §二 第 3 步） |
 | `README_整合包导入说明.md` | 本说明 |
-| `ShengNv_Patch_20261228_WeightShop.unitypackage` | gyb 增量补丁（14 文件 / 42 条目）：负重规则 + 交易试穿/净重量 + 金币存档与原子写回退；**在主整合包之后导入**，详见 §七 |
+| `ShengNv_Patch_20261228_WeightShop.unitypackage` | gyb 增量补丁（14 文件 / 42 条目）：负重规则 + 交易净重量规则 + 金币存档与原子写回退；**在主整合包之后导入**，详见 §七 |
 
 各部分的单独包与各自详细说明仍在仓库对应文件夹里：
 `李仕远（场景搭建）/`、`甘洋宾（角色物品和UI）/`、`黄梓镰（动作）/`。
@@ -120,7 +120,7 @@
 
 ---
 
-## 七、gyb 增量补丁（2026-12-28：负重规则 + 交易试穿/净重量 + 存档增强）
+## 七、gyb 增量补丁（2026-12-28：负重规则 + 交易净重量 + 存档增强）
 
 > 来源：gyb 分支本地开发（12-28）。主整合包（main `48a7cba`，12-28 15:10）已含 12-25 交易补丁与黄梓镰第五轮；本补丁在其之上覆盖 14 个文件。**导入顺序：先主整合包，再本补丁**（同 GUID 覆盖，不产生重复资源）。
 
@@ -131,12 +131,14 @@
 | | `Assets/Items/Scripts/Managers/InventoryManager.cs` | 新增 `IsOverweight`、`CanAcceptNew`、`TotalWeightWithEquipment`：唯一入包闸门 `TryAdd` |
 | | `Assets/Items/Scripts/Managers/EquipmentManager.cs` | 移除穿装备/入口袋的超重拦截；`EquipFromStack / EquipPocketFromStack / Unequip` 仅做状态挪位 |
 | | `Assets/Items/Scripts/Managers/PotionBeltManager.cs` | 绑定提示区分「已放回背包」 |
-| 交易窗口 | `Assets/Items/Scripts/UI/ShopPanel.cs` | ① 按「净重量变化」判定：净减重（卖 > 买）无视当前超重直接放行；净增重 / 持平按最终总重是否超上限拦截；② 货架加入全部装备（25 武器 + 85 防具/饰品 + 2 药水 = 112 行），装备可「试穿」先穿后付，未付款退出自动退回货架不进背包；③ 左列底部「已穿戴」6 格可直接卸下；④ 超重 / 余额不足提示 |
+| 交易窗口 | `Assets/Items/Scripts/UI/ShopPanel.cs` | ① 按「净重量变化」判定：净减重（卖 > 买）无视当前超重直接放行；净增重 / 持平按最终总重是否超上限拦截；② 货架加入全部装备（25 武器 + 85 防具/饰品 + 2 药水 = 112 行），点一下放进买入栏（买入按件进背包）；③ 左列底部「已穿戴」6 格可直接卸下自己的装备（放回背包）；④ 超重 / 余额不足提示 |
 | | `Assets/Items/Scripts/UI/InventoryPanel.cs` | 负重条统一读 `TotalWeightWithEquipment`，超重显示「已超重」，穿脱失败提示不再误报负重 |
 | 存档增强 | `Assets/_Project/Scripts/Core/Save/SaveData.cs`、`SaveService.cs`、`PlayerItemsPersistence.cs`、`GameSessionPersistence.cs` | v3 增加 `hasGold / gold` 金币持久化（旧档 hasGold=false 保留初始金币）；`SaveService` 原子写（临时文件 + 落盘 + 替换）+ `.bak` / `.tmp` 回退；存档保留实例 id 不破坏比较 |
 | 战斗兼容 | `Assets/_Project/Scripts/Combat/BossBase.cs` | 在第五轮新版上把 `deliverRewardsEvenIfOverweight` 默认改为 `false`：Boss 奖励同样遵守负重规则（仅调试可开启） |
 | | `Assets/_Project/Scripts/Combat/LootDropService.cs` | 在第五轮新版（`IsValidDropId` / 概率修正）上重加负重拒收提示：「负重已超上限，无法获得：…（先丢弃或出售物品腾出负重）」 |
 | 重建保护 | `Assets/_Project/Scripts/Editor/SceneDesign/DataAssetBuilder.cs` | 补回 `d.opensShop = s.opensShop;`，避免 `SceneDesign → Build All` 重建交互资产时丢掉面包店老板娘开店标记 |
+
+> 12-28 晚调整：应要求移除「试穿 / 先穿后付」整套功能（试穿按钮、试穿状态与未付款回收逻辑全部删除），买入的装备一律生成后进背包；补丁包内 `ShopPanel.cs` 已更新。
 
 ### 与主整合包合并时的兼容性处理
 - 主整合包 12-28 版已把 12-25 补丁的 `InputBlocked` 三处接入合并进黄梓镰第五轮脚本（`ThirdPersonController` / `PlayerCombatController` / `EnemyController`），本补丁不再重复包含这三个文件；
