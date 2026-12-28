@@ -1,12 +1,14 @@
 # 圣女：灰烬天阶 — 成员 C（战斗系统与关卡流程）动作包导出说明
 
-导出时间：2026-12-28（第四轮：接口式奔跑 + 怪物死亡模型消失；已含第三轮接口式普攻三连/普攻不耗耐力、第二轮玩家战斗精简与仇恨脱战修复）　引擎：Unity 2022.3.62f3c1（Built-in RP）
+导出时间：2026-12-28（第五轮：正式对接《黑圣女_C01_Run_旗帜随风.fbx》真实奔跑动作；已含第四轮接口式奔跑/怪物死亡模型消失、第三轮接口式普攻三连/普攻不耗耐力、第二轮玩家战斗精简与仇恨脱战修复）　引擎：Unity 2022.3.62f3c1（Built-in RP）
 
-> **第四轮（本轮）增量**：在第三轮基础上新增两处，之前已交付的普攻/闪避/耐力/仇恨/脱战规则保持不变：
-> 1. **Shift 奔跑改为接口式奔跑**：`ThirdPersonController` 新增 `runHandlerBehaviour`（实现 `IRunActionHandler`，留空自动在 Player 及父级查找）、`runKey=LeftShift`、`TryRun() / StopRun() / RebindRunHandler()` 与 `IsRunning / CurrentRunActionId / RunDirection / RunElapsed`。`CombatFeedback.cs` 新增 `RunAction`（`actionId / origin / direction / speed / elapsedTime`）、`IRunActionHandler`（`OnRunStarted / OnRunEnded`），并在枚举末尾追加 `RunStarted=26 / RunEnded=27`。奔跑起手的 `OnRunStarted` 与结束的 `OnRunEnded` 共用同一 `actionId`，同时发布的 `RunStarted / RunEnded` 事件也使用该 `actionId`。松开 Shift、停止移动、背包/过场/死亡禁用、Respawn 都会以对应 `CombatActionEndReason` 结束。**默认 C 仍按原 `runSpeed` 推动 CharacterController**（保留原有可玩性）；D 接根运动/真实位移时把 `applyRunSpeedToController` 设为 `false`，由 handler 接管。
-> 2. **怪物死亡后模型消失**：`EnemyController.Die()` 在原有 `Died` / `Defeated` / 掉落结算完成后，默认（`hideModelOnDeath=true`、`deathModelHideDelay=0`）停用自身与子物体的 `Renderer` 并 `SetActive(false)` 根对象，`IsDeathModelHidden` 可读；`deathModelHideDelay` 可配延迟。普通敌人与四个 Boss（继承同一 `Die`）都会消失；`Died / Defeated / BossDefeated`、波次清场、掉落、Boss 旗标/存档/血条隐藏照常完成。对象只停用不销毁，`EncounterDirector` 仍可统一清理；`hideModelOnDeath=false` 可回到旧行为。
-> 验证：Unity 2022.3.62f3c1 批处理编译主工程 **0 error**（仅未改动成员 A `AreaPrefabBuilder.cs:231` 的原 CS0219；本轮新代码 0 warning）；隔离副本 Play Mode 聚焦回归 **4/4 通过，0 条 Error/Exception/Assert 日志**（接口式奔跑生命周期、小怪死亡消失、Boss 死亡消失+流程仍完成、原有 0 耐力普攻与 20 耐力闪避回归）；重新打包的 `.unitypackage` 已在隔离副本实际导入并编译成功，包内 36 个脚本与工程源码逐字节一致。
-> 改动边界：本轮只改 3 个既有源码文件（`Player/ThirdPersonController.cs`、`Combat/CombatFeedback.cs`、`Combat/EnemyController.cs`）；全工程 1086 个 Assets 文件中其余 1083 个（含全部 `.meta`）逐字节未变，没有新增/删除 Assets 文件，也没有新建/删除任何 GUID。包新增收录工程里原本就有的 `Player/ThirdPersonController.cs` 及其 `.meta` 与 `Player.meta`（GUID 不变）；除该新增收录、`CombatFeedback.cs` 和 `EnemyController.cs` 外，其余包内文件与上一轮一致。
+> **第五轮（本轮）增量**：按最新提供的 `黑圣女_C01_Run_旗帜随风.fbx` 正式把接口式奔跑接到真实模型动作上，其他规则与 D 的既有脚本全部保持不变：
+> 1. **奔跑 FBX 已导入工程并可运行时加载**：`Assets/_Project/Resources/Animations/Saint/黑圣女_C01_Run_旗帜随风.fbx`（与桌面源文件逐字节一致，GUID `ae085d6427c81894386ca9fe356dbafa`）。模型含完整黑圣女网格、剑/旗（`wp_banner`）和两段 1.0s / 60fps 的循环 clip：`CharaKit_Weights_4e079423_Rig|C01_Run`（本体）与 `BannerRig|C01_Run_Banner`（旗帜随风骨链）。
+> 2. **新增 `Presentation/SaintRunAnimationAdapter.cs`，实现 `IRunActionHandler`**：`GameCombatBootstrap` 自动把它挂到 Player 并注册为 `ThirdPersonController.runHandlerBehaviour`（留空自动查找）。奔跑且没有普攻/闪避时：暂停 D 的 `SaintActionAnimator` → 隐藏原 VRM → 显示 FBX 奔跑模型，并在每帧用 `AnimationClip.SampleAnimation` 同时采样「本体 C01_Run + 旗帜 C01_Run_Banner」两段 clip（`Mathf.Repeat` 无缝循环，`playbackSpeed` 默认 1）。停止奔跑后隐藏 FBX、恢复 VRM 与程序化动画。
+> 3. **动作优先级/容错**：奔跑中触发普攻或闪避时临时切回原 VRM + 程序化动作（不覆盖既有攻击/闪避表现）；动作结束且仍在奔跑时再切回 FBX 奔跑。`useRealRunAnimation=false` 可关闭真实奔跑回退旧程序化动画；资源缺失只告警一次并自动回退，不空引用。FBX 的预览 Camera/AudioListener/Light/Collider 都会在实例上禁用，不影响正式场景。
+> 4. **位移仍由 C 的 CharacterController 按 `runSpeed` 驱动**：该 FBX 为原地 in-place run loop，没有根位移；D 的 `SaintActionAnimator.cs`、`SaintActionPoses.cs`、`SaintActionFeedbackAdapter.cs` 均未改。
+> 验证：Unity 2022.3.62f3c1 批处理编译主工程 **0 error**（仅未改动成员 A `AreaPrefabBuilder.cs:231` 原 CS0219 warning）；隔离副本 Play Mode 分别从 `01_Hell` 与 `Boot` 启动各 **4/4 通过、0 条 Error/Exception/Assert**（适配器自动接线/两段 clip 加载；真实 FBX 模型中 hips 与 flag_03 骨随 clip 实际变化并跨 1s 循环；攻击/闪避优先级与恢复；旧战斗/耐力回归），并用渲染截图核对了 FBX 奔跑模型、旗帜与 VRM 的切换。重新打包的 `.unitypackage` 已在隔离副本实际导入并编译成功，包内 37 个脚本 + 1 个 FBX 与工程逐字节一致。
+> 改动边界：本轮新增 1 个 C 脚本（`Presentation/SaintRunAnimationAdapter.cs`）、1 个 FBX 与自动 `.meta`/Resources 目录 meta；既有源码只改 `Bootstrap/GameCombatBootstrap.cs`；工程 Assets 由 1086 → 1093 个文件（+7），其余文件逐字节未变。未改 D 脚本、场景、Prefab、成员 B 配置或任何既有美术资源。
 
 ## 一、本轮变更摘要（先看这里）
 
@@ -36,7 +38,7 @@
 >
 > **普攻（鼠标左键 / `TryAttack()`）现在是接口式三连**：每段起手/结束通知 `IAttackActionHandler`（`attackHandlerBehaviour`，留空自动查找）并发布同一 `actionId` 的 `AttackStarted/AttackHit/AttackEnded/AttackInterrupted`；C 仍做输入缓存、命中后提前连段、命中判定与真实伤害结算，D 用 `AttackAction` 接正式动画/刀光/音效（见第五节第 2 小节）。
 
-### 2. 接口式奔跑（`Player/ThirdPersonController.cs`，第四轮新增）
+### 2. 接口式奔跑 + 真实奔跑动作对接（第四轮接口 / 第五轮正式资源）
 
 | 项目 | 本版行为 |
 |---|---|
@@ -45,7 +47,9 @@
 | 数据 | `RunAction { actionId, origin, direction, speed, elapsedTime }`：`origin` 固定为起手位置；`direction` 为水平方向（奔跑中随移动输入更新）；`speed=runSpeed`；`elapsedTime` 起手为 0，结束快照为实际时长；`RunDirection / RunElapsed` 可读实时值。 |
 | 事件 | `CombatFeedbackType.RunStarted=26` / `RunEnded=27`（追加在 `BossLeashed=25` 之后，旧编号未变）：`source=玩家`、`actionId` 与 handler 共用、`direction`、`hitPoint=origin`、`value=runSpeed`、`duration` 起手为 0/结束为 `elapsedTime`，`label` 起手 `interface`、结束 `reason.ToString()`。奔跑的 `actionId` 独立递增。 |
 | 结束原因 | `Completed`（松开 Shift / 停止移动）、`Interrupted`（背包打开、组件禁用：死亡、结局/过场等）、`Reset`（`Respawn()` 回检查点）。外部直接 `TryRun()` 启动的奔跑不会被 Shift 未按下自动结束，需 `StopRun`。 |
-| 位移归属 | **默认 `applyRunSpeedToController=true`：C 仍沿用原 `runSpeed`（默认 8）驱动 CharacterController**，`walkSpeed`（默认 5）/视角/跳跃/重力/回检查点等原移动规则不变，D 不接 handler 也可正常跑。D 接根运动或真实位移时把 `applyRunSpeedToController` 设 false，由 `IRunActionHandler` 接管；D 现有 `SaintActionAnimator` 读取的 `walkSpeed / runSpeed / CharacterController.velocity` 字段保持不变。 |
+| 真实动作对接（第五轮） | 新增 `SaintRunAnimationAdapter`（实现 `IRunActionHandler`），由 `GameCombatBootstrap.EnsureSaintActionPresentation` 自动挂到 Player。其 `runModelResourcePath` 默认 `Animations/Saint/黑圣女_C01_Run_旗帜随风`（Resources 相对路径）；`IsReady`、`RunClipCount=2`、`IsShowingRealRun`、`RunVisualInstance`、`RunClock` 可读；`useRealRunAnimation=false` 可关闭并回退原程序化动画；`playbackSpeed` 调播放速度。接口事件本身（`RunStarted/RunEnded`、handler 回调）保持第四轮行为，本轮只新增真实视觉驱动。 |
+| 动作优先级 | 奔跑且 `PlayerCombatController.IsAttacking==false && IsDodging==false` → 显示 FBX 奔跑（隐藏 VRM、暂停 `SaintActionAnimator`）；奔跑中一旦 `IsAttacking/IsDodging` → 立刻切回 VRM + 程序化动作；普攻/闪避结束且 `IsRunning` 仍为 true → 切回 FBX 奔跑；`StopRun`/移动组件禁用/死亡/背包/结局 → 恢复 VRM + 程序化待机/行走。攻击/闪避期间 `IsRunning` 与 `RunAction` 不会被强行取消。 |
+| 位移归属 | **默认 `applyRunSpeedToController=true`：C 仍沿用原 `runSpeed`（默认 8）驱动 CharacterController**，`walkSpeed`（默认 5）/视角/跳跃/重力/回检查点等原移动规则不变；提供的 FBX 是原地 in-place loop，由 C 的位移配合真实奔跑动画，工作正常。注意：`applyRunSpeedToController=false` 仅取消 runSpeed 加速（仍会按 walkSpeed 执行 `cc.Move`），真正要把位移全部交给根运动还需停用/门控 ThirdPersonController 的原生移动，本轮未改。D 现有 `SaintActionAnimator` 读取的 `walkSpeed / runSpeed / CharacterController.velocity` 字段保持不变。 |
 
 ### 3. 怪物死亡模型消失（`Combat/EnemyController.cs`，第四轮新增）
 
@@ -76,6 +80,7 @@
 
 - `CombatFeedback.cs` 新增 `RunAction` 结构、`IRunActionHandler` 接口与 `RunStarted=26 / RunEnded=27`（第四轮，接口式奔跑）、`AttackAction` / `IAttackActionHandler`（第三轮），以及第二轮已加入的 `DodgeAction`、`IDodgeActionHandler`、`BossLeashed=25`。
 - `ThirdPersonController` 新增可选的 `runHandlerBehaviour`（实现 `IRunActionHandler`）、`runKey=LeftShift`、`applyRunSpeedToController=true`、`TryRun / StopRun / RebindRunHandler` 与只读状态（第四轮）；`PlayerCombatController` 已有可选的 `attackHandlerBehaviour`（`IAttackActionHandler`）与 `dodgeHandlerBehaviour`（`IDodgeActionHandler`），留空都会自动在 Player 及父级上查找；运行时赋值后调用各自 `RebindServices()`（奔跑为 `RebindRunHandler()`）。
+- 第五轮新增 `Presentation/SaintRunAnimationAdapter.cs`（GUID `487d3641c25a3fc429a60d7703163ee4`，实现 `IRunActionHandler`）：`GameCombatBootstrap.EnsureSaintActionPresentation` 自动 `AddComponent` 并 `Rebind()`；由它把 `ThirdPersonController.runHandlerBehaviour` 指到自己，在奔跑时切换/采样本轮 FBX 的本体与旗帜两段 clip。`useRealRunAnimation=false` 可整体回退旧程序化动作，`playbackSpeed` 可调；`runModelResourcePath` 缺省 `Animations/Saint/黑圣女_C01_Run_旗帜随风`。
 - 旧 `ICombatPresentation.PlayAttack()` / `PlayDodge()` 起手时仍会调用；`AttackStarted/AttackHit/AttackEnded/AttackInterrupted` 与 `IAttackActionHandler` 回调共用同一 `actionId`，`DodgeStarted/DodgeEnded` 与 `IDodgeActionHandler` 共用同一 `actionId`，`RunStarted/RunEnded` 与 `IRunActionHandler` 共用同一 `actionId`。旧三接口签名一个未改。
 - `EnemyController` 新增 `hideModelOnDeath=true`、`deathModelHideDelay=0`、`IsDeathModelHidden` 与 `HideDeathModel()`（第四轮，怪物死亡模型消失）。
 
@@ -85,10 +90,10 @@
 
 | 文件 | 用途 |
 |---|---|
-| `ShengNvAction_UnityPackage.unitypackage` | 成员 C 的增量导入包：`Assets/_Project/Scripts` 下 Core/Save、Flow、Combat、Boss、Presentation、Bootstrap、Player 七个目录，共 **36 个 C# 脚本**及对应 `.meta`、目录 `.meta`（46 个 GUID 条目；本轮新增收录工程已有的 `Player/ThirdPersonController.cs` 与 `Player` 目录 meta） |
+| `ShengNvAction_UnityPackage.unitypackage` | 成员 C 的增量导入包：`Assets/_Project/Scripts` 下 Core/Save、Flow、Combat、Boss、Presentation、Bootstrap、Player 七个脚本目录，共 **37 个 C# 脚本**及对应 `.meta`、13 个目录 `.meta`，另有本轮正式对接的 **1 个奔跑 FBX**（`Resources/Animations/Saint/黑圣女_C01_Run_旗帜随风.fbx`）；共 **51 个 GUID 条目**（37 脚本 + 1 FBX + 13 目录） |
 | `README_导出说明.md` | 本说明 |
 
-脚本分工（新增收录 Player 1 个 → 共 36 个；**工程没有新建源码文件**）：
+脚本分工（新增 `SaintRunAnimationAdapter.cs` 1 个 → 共 37 个）：
 
 | 目录 | 脚本数 | 职责 |
 |---|---:|---|
@@ -96,30 +101,33 @@
 | `Flow` | 4 | 主线阶段状态机、目标文本、检查点/重试、终局选择与流程门禁 |
 | `Combat` | 14 | 契约与事件总线、伤害/属性、玩家战斗、敌人 AI/仇恨、遭遇编排、Boss 基类、掉落、状态 |
 | `Boss` | 4 | 守火者、主教、圣女？、审判天使四套专属 Boss |
-| `Presentation` | 5 | 旧三接口灰盒占位、运行时灰盒 HUD、C→D 动作事件桥 |
-| `Bootstrap` | 3 | 自动引导、表现层发现与重绑定、A 场景占位→C 真实战斗的运行时接线 |
+| `Presentation` | 6 | 旧三接口灰盒占位、运行时灰盒 HUD、C→D 动作事件桥、第五轮真实奔跑动画适配器（`SaintRunAnimationAdapter.cs`） |
+| `Bootstrap` | 3 | 自动引导、表现层发现与重绑定、A 场景占位→C 真实战斗的运行时接线（第五轮自动挂载/重绑真实奔跑适配器） |
 | `Player` | 1 | `ThirdPersonController`：基础第三人称移动/视角/跳跃；本轮奔跑改为接口式并新增 `IRunActionHandler` 接入点 |
 
-**本轮（第四轮）修改的 3 个既有源码文件**：`Player/ThirdPersonController.cs`、`Combat/CombatFeedback.cs`、`Combat/EnemyController.cs`。其余 1083 个 Assets 文件（其余脚本、全部 `.meta`/GUID、场景、Prefab、配置、美术等）逐字节未变；没有新增/删除 Assets 文件。
+**本轮（第五轮）的代码/资源变化**：新增脚本 `Presentation/SaintRunAnimationAdapter.cs`（+meta，GUID `487d3641c25a3fc429a60d7703163ee4`）与 FBX `Resources/Animations/Saint/黑圣女_C01_Run_旗帜随风.fbx`（+meta，GUID `ae085d6427c81894386ca9fe356dbafa`），以及 `Resources` / `Animations` / `Saint` 三个目录 `.meta`（GUID `74d46ff907cafc645b3d0757b6050a86` / `965fedc2c4404934a936d85d79b28b44` / `3cc4d67b6c14dae4da59a3ef3fec0b18`）；既有源码只改 `Bootstrap/GameCombatBootstrap.cs`。工程 Assets 1086 → 1093 个文件（+7），其余文件（旧脚本/全部 `.meta`/场景/Prefab/配置/美术）逐字节未变。
 
-**历史轮次改动仍保留**：第三轮改过 `Combat/CombatFeedback.cs`、`Combat/AttackDefinition.cs`、`Combat/PlayerCombatController.cs`；第二轮 14 个脚本的玩家战斗精简与仇恨/脱战修复仍在包内（本轮除 `EnemyController.cs` / `CombatFeedback.cs` 外未再改）。本轮包内新增的 `Player/ThirdPersonController.cs`（GUID `5aefa4ea4a114964280af485364c76f2`）、`Player/ThirdPersonController.cs.meta` 与 `Player.meta`（GUID `9f661f62031857e4eb7c6d2efbafd757`）来自当前工程既有文件，**不是新建资源，GUID 未变**。
+**历史轮次改动仍保留**：第四轮的 `Player/ThirdPersonController.cs`、`Combat/CombatFeedback.cs`、`Combat/EnemyController.cs`、第三轮的 `Combat/CombatFeedback.cs` / `AttackDefinition.cs` / `PlayerCombatController.cs` 与第二轮 14 个脚本的改动都在包内（本轮未改）；`Player/ThirdPersonController.cs`（GUID `5aefa4ea4a114964280af485364c76f2`）与 `Player.meta`（GUID `9f661f62031857e4eb7c6d2efbafd757`）仍是第四轮收录的既有工程文件。
 
 ### 依赖要求
 
 - 当前 `SVT0023` 工程已满足：成员 B 模块（`Assets/Configs`、`Assets/Items`、`Assets/Resources`）、成员 A 的三关场景/Prefab、成员 D 的 `Assets/_Project/Scripts/Animation/SaintActionAnimator.cs` 与 VRM 包。
+- 第五轮起包内附带 `Assets/_Project/Resources/Animations/Saint/黑圣女_C01_Run_旗帜随风.fbx`；`GameCombatBootstrap` 自动将该 FBX 的模型与两段 clip 供 `SaintRunAnimationAdapter` 使用，不需要手工拖引用。
 - Unity 2022.3.62f3c1，旧 Input Manager；不新增 UPM 包。
-- 包不含 `Library/`、`Temp/`、`Logs/`、`.csproj/.sln`、场景、Prefab、美术或音频。
+- 包不含 `Library/`、`Temp/`、`Logs/`、`.csproj/.sln`、场景、Prefab、其他美术或音频（第五轮仅附带必需的奔跑 FBX 和自动 `.meta`）。
 - 若把包单独导入一个没有 D 的 `SaintActionAnimator` 的旧工程，会因 C 的动作桥直接引用该组件而缺类型；应先合并 D 的动画脚本/VRM 包。当前 `SVT0023` 不需要改。
 
 ## 三、导入与运行
 
 1. 备份工程；用 Unity 2022.3.62f3c1 打开 `SVT0023`（或先确认 B/D 已有模块能编译）。
-2. 导入 `ShengNvAction_UnityPackage.unitypackage` 并等待编译。路径/GUID 与上一版一致，已有文件直接覆盖；**本轮新增收录 `Player/ThirdPersonController.cs`（当前工程已有，GUID 不变），没有新建/删除 Assets 文件或新 GUID**。
+2. 导入 `ShengNvAction_UnityPackage.unitypackage` 并等待编译。已有文件按原 GUID 覆盖；第五轮新增了 `SaintRunAnimationAdapter.cs`、`Resources/Animations/Saint/黑圣女_C01_Run_旗帜随风.fbx` 及对应 `Resources/Animations/Saint` 目录 meta（详见第二节），导入后无需改场景/Prefab。
+   > 小提示：Unity 批处理编译后若打开工程看到的是 "Untitled" 空场景，这是 `Library/LastSceneManagerSetup.txt` 的“上次打开场景”记录为空，不是地图或资源丢失；双击 `Assets/_Project/Scenes/01_Hell.unity`（或 `Boot.unity`）即可恢复地图。本机已恢复为启动即打开 `01_Hell`。
 3. 打开 `Assets/_Project/Scenes/Boot.unity` 点 Play，点旧主菜单的「开始游戏」；也可以在 `01_Hell` 等关卡直接点 Play。
 4. `GameCombatBootstrap` 会自动完成以下接线，**不需要手挂 C 组件或改场景**：
    - 常驻服务：`GameFlowDirector`、`SaveCoordinator`、`SceneStateApplier`、`PresentationSceneBinder`、`GameFlowBootBridge`、灰盒 HUD。
    - 玩家：`CombatStats`（读取 B 的 `CharacterManager.Stats` 并监听换装）、`PlayerCombatController`、`PlayerDamageReceiver`、`PlayerDeathHandler`。
-   - 动作：若 Player 下有 VRM，自动补 `SaintActionAnimator` 和 `SaintActionFeedbackAdapter`；已有 D 的 `SaintActionAnimator` 则 `Rebind()` 后复用。
+   - 动作：若 Player 下有 VRM，自动补 `SaintActionAnimator` 和 `SaintActionFeedbackAdapter`；已有 D 的 `SaintActionAnimator` 则 `Rebind()` 后复用；再自动补 `SaintRunAnimationAdapter`（真实奔跑，实现 `IRunActionHandler`）并 `Rebind()`。
+   - 真实奔跑：`ThirdPersonController` 的 `runHandlerBehaviour` 自动指向 `SaintRunAnimationAdapter`；奔跑时显示 FBX（本体 + 旗帜两段 clip），普攻/闪避期间切回 VRM 程序化动作，停止奔跑/死亡/禁用恢复 VRM。
    - 世界：A 的 35 个地狱敌人占位→12 组遭遇；39 个人间占位→10 组遭遇；Boss 占位→真实 Boss。读档后已清遭遇/已击败 Boss 不再生成。
 5. 保存位置不变：`Application.persistentDataPath/sheng_nv_save_v1.json`（本机为 `%USERPROFILE%/AppData/LocalLow/DefaultCompany/SVT0023/`）。原 v1/v2/v3 存档结构兼容，v3 仍保留 B 背包/装备实例与词条。
 
@@ -128,7 +136,7 @@
 | 按键 | 行为 |
 |---|---|
 | **W/A/S/D / 鼠标 / 空格** | 沿用原 `ThirdPersonController` 移动/视角/跳跃（基础移动规则不变） |
-| **Shift** | 接口式奔跑：移动中按住进入，松开 Shift / 停止移动结束；通知 `IRunActionHandler` 并发布同一 `actionId` 的 `RunStarted/RunEnded`；默认仍按 `runSpeed` 移动（D 接根运动可关 `applyRunSpeedToController`），详见第五节第 4 小节 |
+| **Shift** | 接口式奔跑（第五轮已接真实 FBX）：移动中按住进入，松开 Shift / 停止移动结束；通知 `IRunActionHandler` 并发布同一 `actionId` 的 `RunStarted/RunEnded`；播放《黑圣女_C01_Run_旗帜随风》的本体 + 旗帜两段 clip（1.0s 循环），C 仍按 `runSpeed` 移动，详见第五节第 4 小节 |
 | **鼠标左键** | 接口式普攻三连（`Sword1 → Sword2 → BannerSweep`）；支持输入缓存与命中后提前连段，不要求等整段超时；**不消耗耐力**，每段起手/结束通过 `IAttackActionHandler` 通知 D |
 | **Q** | 闪避（接口占位 + 无敌帧；玩家侧唯一消耗耐力的动作）：消耗 20 耐力、取消当前普攻、进入 0.4s 动作锁；前 0.35s 无敌、可取消攻击；**C 不移动角色**，位移等 D 接入 `IDodgeActionHandler`；冷却 0.35s |
 | **E** | 原 `SceneInteractable` 交互（拾取/对话/最终选择）；不再有旧 Boss「按 E 直接秒杀」入口 |
@@ -146,7 +154,7 @@
 | `autoAttachPlayerCombat` | true | 自动给 Player 补 C 战斗组件 |
 | `preferMemberBPlayerStats` | true | 从 B 面板同步生命/攻防/暴击等 |
 | `autoInstallRuntimeWorld` | true | 把 A 的占位升级为真实遭遇/Boss 并修正流程门 |
-| `autoDriveSaintActionAnimator` | true | 自动挂 D 的 `SaintActionAnimator` 与 C 动作桥 |
+| `autoDriveSaintActionAnimator` | true | 自动挂 D 的 `SaintActionAnimator`、C 动作桥与 `SaintRunAnimationAdapter`（真实奔跑）；关闭时退回旧程序化动作 |
 | `showGreyboxRuntimeHud` | true | D 正式 UI 未接入时显示灰盒 HUD |
 
 全部关闭时退回旧的「需手工挂载 C 组件/调用旧接口」用法；旧脚本类名和保留字段不变。
@@ -158,7 +166,7 @@
 | 玩家输入 | 旧 Input Manager；左键普攻可缓存到当前动作结束；Q 接口式闪避；Shift 接口式奔跑；背包/过场/鼠标解锁/指针在 UI 上时门禁；`CombatInputGate` 可被 D 的过场使用；`TryAttack/TryDodge/TryRun/StopRun` 公开供 UI/测试调用 |
 | 格挡与盾牌招架 | **按 2026-12-27 最新要求已从玩家战斗删去**（原逻辑/字段/输入/姿态/旧事件均不再生效；枚举与 `IsGuarding=false` 兼容保留） |
 | 闪避（原翻滚闪避） | **接口 + 无敌帧 + 动作锁 + 冷却 + 耐力**；C 不做位移、不做根运动。`TryDodge()` 发布 `DodgeStarted(hitTime=无敌时长,duration=总时长)/DodgeEnded`，通知 `IDodgeActionHandler`，并调用旧 `ICombatPresentation.PlayDodge()`；真实闪避位移/动画由 D 后续对接 |
-| 接口式奔跑 | 第四轮新增：`Shift + 移动输入` 经 `ThirdPersonController.TryRun` 进入；起手/结束调用 `IRunActionHandler.OnRunStarted/OnRunEnded` 并发布同 `actionId` 的 `RunStarted/RunEnded`；默认仍按 `runSpeed` 移动，D 接根运动时可关 `applyRunSpeedToController` 交还位移 |
+| 接口式奔跑 + 真实动作 | 第四轮接口：`Shift + 移动输入` 经 `ThirdPersonController.TryRun` 进入；起手/结束调用 `IRunActionHandler.OnRunStarted/OnRunEnded` 并发布同 `actionId` 的 `RunStarted/RunEnded`。**第五轮正式对接**：`SaintRunAnimationAdapter` 自动绑定为 handler；奔跑时显示 FBX 奔跑模型并采样 `C01_Run` 本体 + `C01_Run_Banner` 旗帜两段 clip（1.0s 循环），普攻/闪避临时切回 VRM 程序化动作，之后恢复真实奔跑；C 继续按 `runSpeed` 移动 |
 | 接口式普攻三连与技能释放 | 三连段循环并通过 `IAttackActionHandler`（`AttackAction`）通知 D；`allowComboEarlyChain` 在命中后按 `comboCancelAfterHit` 响应缓存输入；每招 `AttackDefinition` 可用 `hitTimeOverride/durationOverride` 覆盖长度；B 武器攻速缩放时长；**普攻不消耗耐力**（耐力只由 Q 闪避消耗）。**技能不再由玩家释放**（旧接口 `PlaySkill` 保留签名但工程内无调用） |
 | 命中判定 | `OverlapSphere`+水平夹角+根对象去重+`maxTargets`；命中时清除本轮集合只在起手清一次，阻止重复事件重复结算；运行时生成的 A 视觉占位补实体 `CapsuleCollider` |
 | 伤害与暴击结算 | 统一 `DamageService→IDamageCalculator→IDamageable`；暴击率/暴伤/破甲/防御/最低伤害/击杀回血；**`DamageResult.finalDamage/killed/mitigation` 以受击方实际结算结果为准**（无敌帧返回 Evaded/finalDamage0/killed=false；Boss 阶段锁血等仍按真实结果返回） |
@@ -173,7 +181,7 @@
 | 剧情触发点与过场衔接 | 旧 `IStoryPresentation` 的 Boss 登场/退场、圣女？现身、主教真相、终局选择/结局全部保留；D 可用 `CombatFeedback` 的 `BossFightStarted/BossPhaseChanged/BossDefeated/BossSpecialGaugeChanged/BossLeashed` 驱动镜头、台词、阶段演出 |
 | 检查点存档与失败重试 | v3 JSON（会话+旗标+收集+检查点+结局+B 背包装备）；自动存档内容指纹稳定（修复 B `Clone` 新 GUID 导致每秒重写）；原子写+`.bak` 恢复；新游戏清理 `.tmp/.bak`；`PlayerDeathHandler` 默认 1.05s 重试对齐 D 死亡动作 0.95s，死亡即停移动/清战斗状态，不重复落盘；Continue 恢复检查点位置/B 装备 |
 | 与 B 共用伤害/防御接口 | `ICharacterStatsProvider/ICombatStatsDetails/IDamageCalculator/IDamageable` 保留并扩展实际结果；B 面板变化会刷新攻防/暴击/吸血/武器档；B 数据缺失才回退占位并打警告；B 掉落无效 itemId 会被拒绝而非生成幽灵物品 |
-| 与 D 对齐动作时长/特效时机 | 第四轮新增 `IRunActionHandler` / `runHandlerBehaviour` / `RunAction` 与 `RunStarted/RunEnded`；第三轮新增 `IAttackActionHandler` / `attackHandlerBehaviour` / `AttackAction`（起手+结束同一 `actionId`、起手快照）；`AttackDefinition.hitTimeOverride/durationOverride`；每次动作带 `actionId/hitTime/duration/source/target/hitPoint/direction/actualDamage/critical/killingBlow` 发布；D 可订阅 `CombatFeedback.Published`、实现 `IAttackActionHandler`/`IDodgeActionHandler`/`IRunActionHandler` 或继续用旧接口；现有 `SaintActionAnimator` 已自动接到攻击、闪避、命中、受击、中断/结束（技能/格挡动作不再由 C 触发） |
+| 与 D 对齐动作时长/特效时机 | 第四轮新增 `IRunActionHandler` / `runHandlerBehaviour` / `RunAction` 与 `RunStarted/RunEnded`，第五轮新增 `SaintRunAnimationAdapter` 对接真实 FBX 奔跑（每帧 `SampleAnimation`，不修改 D 脚本）；第三轮新增 `IAttackActionHandler` / `attackHandlerBehaviour` / `AttackAction`（起手+结束同一 `actionId`、起手快照）；`AttackDefinition.hitTimeOverride/durationOverride`；每次动作带 `actionId/hitTime/duration/source/target/hitPoint/direction/actualDamage/critical/killingBlow` 发布；D 可订阅 `CombatFeedback.Published`、实现 `IAttackActionHandler`/`IDodgeActionHandler`/`IRunActionHandler` 或继续用旧接口；现有 `SaintActionAnimator` 已自动接到攻击、闪避、命中、受击、中断/结束（技能/格挡动作不再由 C 触发） |
 
 ### 流程门禁修正（只改运行时内存，不改 A 的资产）
 
@@ -308,11 +316,19 @@ public interface IRunActionHandler
 
 接入方式：在 Player 上添加实现 `IRunActionHandler` 的组件（例如正式奔跑动画/根运动适配器），赋给 `ThirdPersonController.runHandlerBehaviour`（或留空自动在 Player 及父级查找）；运行时替换后调用 `movement.RebindRunHandler()`。`Update` 在移动中按住 `Shift`（`runKey`，默认 `LeftShift`）会调用 `TryRun(move)`；松开 Shift/停止移动调用 `StopRun(Completed)`；`OnDisable`（死亡、结局/过场禁用组件）以 `Interrupted` 结束；背包打开也以 `Interrupted` 结束；`Respawn()` 以 `Reset` 结束。起止回调 `actionId` 相同，并与 `CombatFeedback.RunStarted/RunEnded` 一致。`TryRun()`/`StopRun(reason)` 也可由 UI/测试直接调用（外部 `TryRun()` 启动的奔跑不会被 Shift 未按下自动结束，需显式 `StopRun`）。
 
-**位移归属**：默认 `applyRunSpeedToController=true`，C 仍按原 `runSpeed` 驱动 CharacterController，所以不接 D 也可正常跑；D 要接真正根运动/位移时把 `applyRunSpeedToController` 设 false，在 `OnRunStarted/OnRunEnded` 中启动/停止根运动。D 现有 `SaintActionAnimator` 继续按 `movement.walkSpeed/runSpeed` 与 CharacterController 速度播步态，无需改 D 脚本。也可直接读取 `movement.IsRunning / CurrentRunActionId / RunDirection / RunElapsed`。
+**第五轮正式实现：`SaintRunAnimationAdapter` 已实现本接口**（`Presentation/SaintRunAnimationAdapter.cs`，由 `GameCombatBootstrap` 自动挂载并注册为 `runHandlerBehaviour`）：
+
+- **资源**：`Resources.Load` 同一路径得到 FBX 模型 prefab 与两段非 `__preview__` 的 `AnimationClip`（本体 `CharaKit_Weights_4e079423_Rig|C01_Run` 与旗帜 `BannerRig|C01_Run_Banner`，均 1.0s / 60fps）。模型实例挂在 VRM 同父级（Player 下），复制 VRM `Visual` 的 localPosition/localRotation/localScale；FBX 自带的预览 Camera、AudioListener、Light、Collider、Animator 在实例上禁用。
+- **显示/采样**：`movement.IsRunning && !combat.IsAttacking && !combat.IsDodging` 时：保存 `proceduralAnimator.enabled` → 暂停 `SaintActionAnimator`（其 `OnDisable` 恢复原始站姿）→ 隐藏 `Vrm10Instance.gameObject` → 显示 FBX 奔跑模型；每帧 `runClock += deltaTime * playbackSpeed`，对每段 clip 调用 `clip.SampleAnimation(runVisualRoot, Mathf.Repeat(runClock, clip.length))`，两段同时采样保持身体与旗帜同步，跨 1 秒自动无缝循环。
+- **优先级/恢复**：一旦 `PlayerCombatController.IsAttacking` 或 `IsDodging` 为真，隐藏 FBX、重新激活 VRM、恢复 `SaintActionAnimator.enabled` 并 `Rebind()`，让既有普攻三连/闪避程序化动作照常显示（此时 `IsRunning` 不会被取消）；普攻/闪避结束且仍在奔跑，再切回 FBX 奔跑；`StopRun`（松开 Shift/停止移动）、移动组件 `OnDisable`（死亡/结局过场）、`OnDisable` 时立即恢复 VRM。`OnRunStarted` 重置循环时钟，`OnRunEnded` 确保恢复。
+- **可调/容错**：`playbackSpeed`（默认 1，最小 0.01）、`useRealRunAnimation`（默认 true，false 则完全不使用 FBX 并保留原 VRM 程序化动作）、`runModelResourcePath`（可改 Resources 路径）、只读 `IsReady / RunClipCount / IsShowingRealRun / RunVisualInstance / RunClock`、`Rebind()`。若没有 VRM/ `SaintActionAnimator` 或找不到 FBX/clip：只打一次 `Debug.LogWarning` 并退回旧程序化奔跑，不抛异常。
+
+**位移归属**：默认 `applyRunSpeedToController=true`，C 仍按原 `runSpeed`（8）驱动 CharacterController；本轮提供的 `C01_Run` 是原地 in-place 循环（没有根位移），实际前进由这部分原有位移完成，PlayMode 已在真实场景验证。注意 `applyRunSpeedToController=false` 仅取消 runSpeed 加速（仍按 `walkSpeed` 执行 `cc.Move`），若以后要完全交给根运动，还需另外停用/门控 ThirdPersonController 的原生移动（本轮未改）。D 现有 `SaintActionAnimator` 继续按 `movement.walkSpeed/runSpeed` 与 CharacterController 速度播步态，无需改 D 脚本。也可直接读取 `movement.IsRunning / CurrentRunActionId / RunDirection / RunElapsed`。
 
 ### 5. 现有 D 文件已自动接入
 
 - `SaintActionFeedbackAdapter`：订阅 `CombatFeedback`，`AttackStarted` 调 `animator.PlayAttack(id,combo,false,hitTime,duration)`，`AttackEnded/Interrupted` 调 `NotifyAttackEnded`，`DodgeStarted→animator.PlayDodge(duration)`，`DodgeEnded→animator.NotifyDodgeEnded()`，`DamageTaken→NotifyDamaged`。`SkillStarted` 分支仍在但本版不会触发。无 VRM 自动空转；有正式 `ICombatPresentation` 时旧接口仍独立收到调用，不冲突。
+- `SaintRunAnimationAdapter`（第五轮，C 文件）：订阅 `IRunActionHandler` 的 `OnRunStarted/OnRunEnded` 并轮询 `movement.IsRunning` 与 `combat.IsAttacking/IsDodging`；它会在真实奔跑期间临时暂停 `SaintActionAnimator` 并隐藏 VRM，普攻/闪避时恢复，不改 `SaintActionAnimator.cs` 本身。`GameCombatBootstrap.EnsureSaintActionPresentation` 负责自动挂载；若 `autoDriveSaintActionAnimator=false` 则不挂该适配器（保持旧程序化动作）。
 - D 的正式 `ICombatPresentation`：`PresentationSceneBinder` 自动发现并覆盖灰盒；多个实现有警告、用首个；场景卸载/对象销毁会自动回退灰盒。动态替换后调用 `PresentationSceneBinder.Refresh()`。
 - `IStoryPresentation`：所有 Boss 开场/退场、圣女现身与主教真相、终局选择/结局仍是原入口。`IUIPresenter` 原 4 个方法不加参数以保持兼容；可选 `IEndingChoicePresenter.HideEndingChoiceUI()` 会在提交结局/切场景时被调用。
 - `CombatInputGate.Acquire("my_cutscene")` / `Release("my_cutscene")`：D 的对白/过场可锁住普攻、闪避、鼠标输入；C 的终局锁也用同一门。
@@ -323,10 +339,10 @@ public interface IRunActionHandler
 
 ### 6. 仍属于占位的内容（等 D 的正式资源）
 
-- 没有新增真实 VFX、音频、镜头、动画控制器或美术资产；`GreyboxCombatPresentation/GreyboxUIPresenter` 仍是日志/状态，`GreyboxRuntimeOverlay` 是简易 OnGUI 占位。D 接入正式 `IUIPresenter` 后它自动隐藏。
+- 第五轮仅新增用户提供的奔跑 FBX 及其两段 clip 用于真实奔跑；没有新增 VFX、音频、镜头、AnimatorController 或 UI 资源；`GreyboxCombatPresentation/GreyboxUIPresenter` 仍是日志/状态，`GreyboxRuntimeOverlay` 是简易 OnGUI 占位。D 接入正式 `IUIPresenter` 后它自动隐藏。
 - `SaintActionAnimator` 的程序化姿态仍能收到 C 的攻击、闪避、受击、结束（以及旧的 Skill/Guard 入口在 D 脚本里仍在，但 C 不再发 Skill/Guard）；没有 `AnimationEvent` 发送者，当前默认走时间轴自动命中，`useAnimationEvents=false`。新增的带流水号 `AnimEvent_*` 重载保留。
 - **普攻接口已就绪，但正式普攻动画还没接**：第三轮只新增 `IAttackActionHandler` / `AttackAction` / `attackHandlerBehaviour` 与不耗耐力规则；D 的现有 `SaintActionAnimator` 仍按旧事件通道播程序化姿态（`SaintActionFeedbackAdapter` 未改）。D 后续实现 handler 后即可接正式动画、刀光/音效与根运动；C 的输入缓存、提前连段、命中判定与伤害结算逻辑不变。
-- **奔跑接口已就绪，但正式奔跑动画/根运动还没接**：第四轮新增 `IRunActionHandler` / `RunAction` / `runHandlerBehaviour` 与 `RunStarted/RunEnded`；D 现有 `SaintActionAnimator` 仍按 CharacterController 速度与 `walkSpeed/runSpeed` 播程序化步态（未改 D 脚本），默认 C 仍按 `runSpeed` 移动。D 后续实现 handler 并关闭 `applyRunSpeedToController` 即可接管根运动。
+- **奔跑已接真实模型动作（原地循环）**：`SaintRunAnimationAdapter` 在奔跑时显示 FBX 并采样本体+旗帜两段 clip；行走/待机/普攻/闪避仍使用原 VRM 程序化动作。该 FBX 不含位移根运动，实际前进仍由 C 的 `runSpeed` CharacterController 移动提供；如后续需要完全由根运动驱动的奔跑，再按第五节第 4 小节“位移归属”的说明处理。
 - **闪避目前只有接口、无敌帧、耐力消耗与动作锁，没有 C 的位移/根运动**；等 D 在 `IDodgeActionHandler` 里接入根运动或位移后才有真实“闪过去”的走位。D 现有 `SaintActionAnimator.PlayDodge` 的姿势仍会播放（旧脚本行为），但它不改变角色根位置。
 - 技能与格挡/招架已按最新要求从玩家战斗删去；旧接口/枚举/一个旧技能数据工厂只保留兼容，不会再调用或发布对应事件。
 - 敌人外观仍是 A 的静态占位模型，不播真实死亡动画/受击特效；**第四轮起死亡默认让模型消失**（关闭全部 Renderer 并 `SetActive(false)` 根对象，`hideModelOnDeath=false` 可关闭），`Died` 事件在隐藏前发布，D 可在该回调里用 `target` 位置生成特效；仍没有正式的倒地/消散动画。
@@ -337,19 +353,19 @@ public interface IRunActionHandler
 
 ## 六、验证结果
 
-- **原始 `SVT0023` 工程**：用 Unity 2022.3.62f3c1 批处理编译第四轮最终脚本，退出码 0；**0 error**，仅有未改动的成员 A `AreaPrefabBuilder.cs:231` 原 CS0219 warning；本轮新代码 0 warning。主工程没有测试脚手架残留。
-- **隔离副本 Play Mode 聚焦回归**（独立 productName `SVT0023_CValidation` 与存档目录，从 `01_Hell` 启动）：**4/4 通过，0 条 Error/Exception/Assert**。用例：
-  1. **接口式奔跑**：`runHandlerBehaviour`、`IRunActionHandler` 与只读状态存在；`TryRun(direction)` 返回 true，起手 `RunAction` 的 actionId/speed/direction/origin/elapsedTime 与 `OnRunStarted`/`RunStarted` 一致；奔跑期间 `RunElapsed` 累计、重复 `TryRun` 被拒；`StopRun(Completed)` 的 `OnRunEnded`/`RunEnded` 共用 actionId，结束快照含实际时长；`runHandlerBehaviour` 留空能自动在 Player 找到 handler；组件禁用以 `Interrupted` 结束；`Reset` 原因透传；`StopRun` 幂等；事件枚举 25/26/27 连续且旧值未变。
-  2. **小怪死亡模型消失**：占位敌人 HP 归零后 `IsDeathModelHidden=true`、根对象 `activeSelf=false`、Renderer 与 Collider 均已禁用（模型消失）；`Died` / `Defeated` 各恰好 1 次；再次调用 `HideDeathModel()` 幂等；`hideModelOnDeath=false` 保留旧可见行为。
-  3. **Boss 死亡模型消失**：守火者开战后被击杀，根对象隐藏、3 个 Renderer 全禁用；`BossDefeated` 回调与 `CombatFeedback.BossDefeated` 各 1 次、`boss_guardian` 旗标成功写入（证明死亡后的 Boss 流程仍完整执行）。
-  4. **既有战斗回归**：三连顺序/循环、默认三连 `staminaCost=0`、三连扣 0 耐力、0 耐力普攻仍出招；闪避仍实扣 20 耐力；`IsGuarding` 仍恒 false。
-- **新 `.unitypackage` 实际导入验证**：将上一轮（第三轮）包内容作为出发状态（还原旧脚本、不含测试脚手架的隔离副本），用 Unity 2022.3.62f3c1 批处理导入第四轮新包并编译成功；包内 36 个 `.cs` 与 `SVT0023` 当前源码逐字节一致，36 个 `.cs.meta` 与 10 个目录 `.meta` 与工程一致（46 个 GUID 条目）；相对上一版包仅改变 `CombatFeedback.cs`、`EnemyController.cs` 的 asset 并新增收录 `Player/ThirdPersonController.cs` 及 `Player.meta`。
-- **改动边界**：对照本轮改前基线（1086 个 Assets 文件），仅 `Player/ThirdPersonController.cs`、`Combat/CombatFeedback.cs`、`Combat/EnemyController.cs` 三个文件发生字节变化，其余 1083 个文件逐字节一致；无新增/删除 Assets 文件，无 `.meta` 变化。未改 `Assets/_Project/Scripts/Animation/SaintActionAnimator.cs`、`SaintActionPoses.cs`、`Characters`、`Interaction`、`UI/BootMenu.cs`、`UI/GameHud.cs`、`Editor/SceneDesign`、`Assets/Configs`、`Assets/Items`、`Assets/Resources` 或任何 `.unity/.prefab`。
-- 自动化验证在工程外的隔离副本（productName `SVT0023_CValidation`，独立存档目录）中进行，没有读写主工程 LocalLow 的真实存档。
+- **原始 `SVT0023` 工程**：用 Unity 2022.3.62f3c1 批处理编译第五轮最终脚本，退出码 0；**0 error**，仅有未改动的成员 A `AreaPrefabBuilder.cs:231` 原 CS0219 warning；本轮新代码 0 warning。主工程没有测试脚手架残留。
+- **隔离副本 Play Mode 回归**（独立 productName `SVT0023_CValidation` 与存档目录；分别从 `01_Hell` 与 `Boot` 启动各跑一次，两次都 **4/4 通过、0 条 Error/Exception/Assert**）：
+  1. **适配器自动接线**：`GameCombatBootstrap` 自动挂上 `SaintRunAnimationAdapter`；`IsReady=true`、`RunClipCount=2`（本体 C01_Run + Banner 两段）；FBX 实例已创建且初始隐藏、与 VRM 同父级，预览 Camera/AudioListener 已禁用；`ThirdPersonController.runHandlerBehaviour` 指向该适配器。
+  2. **真实奔跑显示与采样**：`TryRun` 后适配器切换到 FBX 奔跑：FBX 激活、原 VRM 隐藏、`SaintActionAnimator.enabled=false`；约 0.26~0.28s 后 `RunClock≈0.38`，hips 局部旋转变化约 13–14°、`flag_03` 局部旋转变化约 4.5–8.2°（本体 + 旗帜两段 clip 都在真实采样）；`RunClock` 超过 1.35s 仍持续循环；`StopRun` 后 FBX 隐藏、VRM 重新激活、`SaintActionAnimator` 恢复 enabled；再次奔跑复用同一 FBX 实例。渲染截图确认了奔跑模型（含旗帜）与 VRM 切换显示正常。
+  3. **普攻/闪避优先级**：奔跑中 `TryAttack` → 切回 VRM 程序化动作，`SaintActionAnimator.CurrentState==Attack`、FBX 隐藏；`AnimEvent_AttackEnd` 后仍 `IsRunning` → 切回 FBX 真实奔跑；奔跑中 `TryDodge` → 切回 VRM 且 `CurrentState==Dodge`；闪避结束仍奔跑 → 再切回 FBX 真实奔跑；`StopRun` 后恢复 VRM / 程序化待机。
+  4. **既有战斗/耐力回归**：三连顺序/循环、默认 `staminaCost=0`、三连扣 0 耐力、0 耐力普攻仍可出招；闪避仍实扣 20 耐力。
+- **新 `.unitypackage` 实际导入验证**：将上一轮（第四轮）包内容作为出发状态（还原旧脚本、不含测试脚手架的隔离副本），用 Unity 2022.3.62f3c1 批处理导入第五轮新包并编译成功；包内 37 个 `.cs`、1 个 FBX 与 `SVT0023` 当前源码逐字节一致，所有 `.meta` 与工程一致（37 脚本 + 1 FBX + 13 目录 = 51 个 GUID 条目）；相对上一版包仅更新 `GameCombatBootstrap.cs`，新增 `SaintRunAnimationAdapter.cs`、`Resources/Animations/Saint/黑圣女_C01_Run_旗帜随风.fbx` 及三个目录 meta。
+- **改动边界**：对照本轮改前基线（1086 个 Assets 文件，现 1093 个）：新增 7 个文件（新脚本及 meta、FBX 及 meta、`Resources` / `Animations` / `Saint` 三个目录 meta），既有文件仅 `Bootstrap/GameCombatBootstrap.cs` 发生字节变化；其余 1085 个既有文件逐字节一致。未改 `Animation/SaintActionAnimator.cs`、`Animation/SaintActionPoses.cs`、`Presentation/SaintActionFeedbackAdapter.cs`、`Characters`、`Interaction`、`UI/BootMenu.cs`、`UI/GameHud.cs`、`Editor/SceneDesign`、`Assets/Configs`、`Assets/Items`、`Assets/Resources` 或任何 `.unity/.prefab`。
+- 自动化验证在工程外的隔离副本（productName `SVT0023_CValidation`，独立存档目录）中进行，没有读写主工程 LocalLow 的真实存档；桌面源 FBX 未被修改。
 
 ## 七、修改边界与文件统计
 
-- 工程原有 C 脚本 35 个；本轮没有新建/删除脚本或资源。包内 36 个 `.cs` + 36 个 `.cs.meta` + 10 个目录 `.meta` = 82 个文件条目，46 个 GUID 目录（比上一版包新增了 `Player/ThirdPersonController.cs`、其 `.cs.meta` 与 `Player.meta` 三个文件条目，GUID 取自当前工程既有 `.meta`，未生成新 GUID）。
-- 第四轮修改仅发生在 `Player/ThirdPersonController.cs`、`Combat/CombatFeedback.cs`、`Combat/EnemyController.cs` 三个既有源码文件；`Player/ThirdPersonController.cs` 是工程原有文件（GUID `5aefa4ea4a114964280af485364c76f2`），本轮起纳入成员 C 的 .unitypackage；`Player.meta` 的目录 GUID 为 `9f661f62031857e4eb7c6d2efbafd757`。
-- 其余关键文件 GUID 全部保留：`CombatFeedback.cs=fe472385ec1b445d940e5826f1a5e43d`、`EnemyController.cs=f496e04cba2b2a5408e1ec8f1e3f7b79`、`SaintActionFeedbackAdapter.cs=b189392468bc49c69e8c0019d37c2e08`、`RuntimeCombatWorld.cs=05b89479b0fc42938290c9293ed88138`、`GreyboxRuntimeOverlay.cs=88a00e80a5d243d5bfce2186b5cf1573`。
-- 新包与当前 `SVT0023` 的 36 个脚本逐字节一致，所有 `.meta` 与工程/上一版包一致；可覆盖导入上一版或导入当前工程。
+- 第五轮前工程 C 脚本 36 个（含第四轮收录的 `Player/ThirdPersonController.cs`），本轮新增 `Presentation/SaintRunAnimationAdapter.cs` → 37 个；新增奔跑 FBX 1 个。包内 37 个 `.cs` + 37 个 `.cs.meta` + 1 个 FBX + 1 个 FBX `.meta` + 13 个目录 `.meta` = 89 个文件条目，51 个 GUID 目录。
+- 第五轮新增关键 GUID：`SaintRunAnimationAdapter.cs=487d3641c25a3fc429a60d7703163ee4`、奔跑 FBX=`ae085d6427c81894386ca9fe356dbafa`、`Resources=74d46ff907cafc645b3d0757b6050a86`、`Resources/Animations=965fedc2c4404934a936d85d79b28b44`、`Resources/Animations/Saint=3cc4d67b6c14dae4da59a3ef3fec0b18`。
+- 其余关键文件 GUID 全部保留：`CombatFeedback.cs=fe472385ec1b445d940e5826f1a5e43d`、`EnemyController.cs=f496e04cba2b2a5408e1ec8f1e3f7b79`、`SaintActionFeedbackAdapter.cs=b189392468bc49c69e8c0019d37c2e08`、`RuntimeCombatWorld.cs=05b89479b0fc42938290c9293ed88138`、`GreyboxRuntimeOverlay.cs=88a00e80a5d243d5bfce2186b5cf1573`、`ThirdPersonController.cs=5aefa4ea4a114964280af485364c76f2`。
+- 新包与当前 `SVT0023` 的 37 个脚本 + 1 个 FBX 逐字节一致，所有 `.meta` 与工程/上一版包一致；可覆盖导入上一版或导入当前工程。桌面源 `C:\Users\17934\Desktop\黑圣女_C01_Run_旗帜随风.fbx` 未被修改（哈希与工程内副本一致）。
