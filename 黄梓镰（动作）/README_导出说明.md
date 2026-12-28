@@ -1,8 +1,17 @@
 # 圣女：灰烬天阶 — 成员 C（战斗系统与关卡流程）动作包导出说明
 
-导出时间：2026-12-28（第五轮：正式对接《黑圣女_C01_Run_旗帜随风.fbx》真实奔跑动作；已含第四轮接口式奔跑/怪物死亡模型消失、第三轮接口式普攻三连/普攻不耗耐力、第二轮玩家战斗精简与仇恨脱战修复）　引擎：Unity 2022.3.62f3c1（Built-in RP）
+导出时间：2026-12-28（第六轮：闪避接跑 + 原版旗帜/剑贴图 + E 键可选拾取；已含第五轮真实奔跑、第四轮接口式奔跑/怪物死亡模型消失、第三轮接口式普攻三连/普攻不耗耐力、第二轮玩家战斗精简与仇恨脱战修复）　引擎：Unity 2022.3.62f3c1（Built-in RP）
 
-> **第五轮（本轮）增量**：按最新提供的 `黑圣女_C01_Run_旗帜随风.fbx` 正式把接口式奔跑接到真实模型动作上，其他规则与 D 的既有脚本全部保持不变：
+> **第六轮及贴图同步（最新，2026-12-28 晚；覆盖下方第五轮说明中的旧行为）**
+> 1. **闪避接跑（瞬步接跑）**：新增 `Assets/_Project/Resources/Animations/Saint/黑圣女_D01_瞬步接跑_60fps.fbx`（GUID `8dc5060b12fc2454fad174811348912c`）。`SaintRunAnimationAdapter` 在奔跑中闪避时切到 `D01_Dash_RunOut` 本体 + `D01_Dash_RunOut_Banner`（0.3833s），末帧与 `C01_Run` 的 0.3833s 相位匹配（实测最大角度差 0.428°、位置差 0.000006），闪避结束后无缝回到 C01 循环；奔跑中普攻仍临时切回 VRM 程序化，结束后仍在奔跑则自动回真实奔跑；D01 缺失时告警并回退 VRM 程序化闪避，`useRealRunAnimation=false` 仍整体关闭，停止奔跑恢复 VRM 与 `SaintActionAnimator`。
+> 2. **旗帜/剑贴图修复**：新增 `Assets/_Project/Art/Models/Saint/Textures/banner_atlas.png`（1920×1280，用户提供）、`wp_sword_base.png`（1024×1024，用户提供）、`wp_sword_normal.png`（512×512，NormalMap，用户提供）。重导入两个 FBX 后：`Banner_Atlas._MainTex`、4 个 `wp_sword` 材质的 `_MainTex`，以及 `mt_wp_sword_bud.001` / `mt_wp_sword_purple.001` 的 `_BumpMap` 均已绑定；旗帜与剑均不再是白模。
+> 3. **打怪掉落改为 E 键可选拾取**：`EnemyController.autoGrantMemberBDrops` 默认由 true 改为 false；死亡时 `LootDropService.SpawnPickup` 在尸体位置生成独立的 `Interaction/LootPickup.cs` 世界光球，靠近显示 `[E] 拾取：…`，按 E 才放进成员 B 背包；不按走开留在原地，超重拒绝并保留，清负重后可再取。新增 `dropPickupInteractRadius`（默认 3.2）；旧自动入包保留为显式 `autoGrantMemberBDrops=true`。`EncounterDirector.clearRewardDropTableId` 清场额外奖励未改。`LootDropService` 新增 `GrantDefIdsToInventory` 与 `SpawnPickup`。
+> 4. **未改 D 脚本**：`SaintActionAnimator.cs`、`SaintActionPoses.cs`、`SaintActionFeedbackAdapter.cs` 与改动前逐字节一致（SHA-256 已核对）；未改场景、Prefab。
+> 5. **验证**：Unity 2022.3 批处理编译 0 error；状态机/接缝验证 0 失败；拾取（不自动入包、E 才入包、超重保留、显式旧开关）验证 0 失败；`ALL_SWORD_TEXTURES_BOUND=True`。验证记录在工作区 `验证记录/奔跑与拾取/`。
+> 6. **本交付包（61 个 GUID 条目）**：38 个 C# 脚本 + 2 个 FBX（C01_Run、D01 瞬步接跑）+ 3 张 PNG（banner_atlas、wp_sword_base、wp_sword_normal）+ 18 个目录 `.meta`，共 43 个文件 + 18 个目录。相对第五轮旧包：更新 5 个条目（`SaintRunAnimationAdapter.cs`、`LootDropService.cs`、`EnemyController.cs`、`GameCombatBootstrap.cs`、C01 FBX 的 `.meta`），新增 10 个条目（`LootPickup.cs`、`Scripts/Interaction` 目录、`黑圣女_D01_瞬步接跑_60fps.fbx`、3 张 PNG、4 个 Art 目录 `.meta`）。包内每个文件与当前 SVT0023 工程逐字节一致；第五轮旧包/README 备份在工作区 `验证记录/交付同步_第五轮备份/`。
+
+
+> **第五轮（历史）增量（部分行为已被上方第六轮覆盖）**：按最新提供的 `黑圣女_C01_Run_旗帜随风.fbx` 正式把接口式奔跑接到真实模型动作上，其他规则与 D 的既有脚本全部保持不变：
 > 1. **奔跑 FBX 已导入工程并可运行时加载**：`Assets/_Project/Resources/Animations/Saint/黑圣女_C01_Run_旗帜随风.fbx`（与桌面源文件逐字节一致，GUID `ae085d6427c81894386ca9fe356dbafa`）。模型含完整黑圣女网格、剑/旗（`wp_banner`）和两段 1.0s / 60fps 的循环 clip：`CharaKit_Weights_4e079423_Rig|C01_Run`（本体）与 `BannerRig|C01_Run_Banner`（旗帜随风骨链）。
 > 2. **新增 `Presentation/SaintRunAnimationAdapter.cs`，实现 `IRunActionHandler`**：`GameCombatBootstrap` 自动把它挂到 Player 并注册为 `ThirdPersonController.runHandlerBehaviour`（留空自动查找）。奔跑且没有普攻/闪避时：暂停 D 的 `SaintActionAnimator` → 隐藏原 VRM → 显示 FBX 奔跑模型，并在每帧用 `AnimationClip.SampleAnimation` 同时采样「本体 C01_Run + 旗帜 C01_Run_Banner」两段 clip（`Mathf.Repeat` 无缝循环，`playbackSpeed` 默认 1）。停止奔跑后隐藏 FBX、恢复 VRM 与程序化动画。
 > 3. **动作优先级/容错**：奔跑中触发普攻或闪避时临时切回原 VRM + 程序化动作（不覆盖既有攻击/闪避表现）；动作结束且仍在奔跑时再切回 FBX 奔跑。`useRealRunAnimation=false` 可关闭真实奔跑回退旧程序化动画；资源缺失只告警一次并自动回退，不空引用。FBX 的预览 Camera/AudioListener/Light/Collider 都会在实例上禁用，不影响正式场景。
