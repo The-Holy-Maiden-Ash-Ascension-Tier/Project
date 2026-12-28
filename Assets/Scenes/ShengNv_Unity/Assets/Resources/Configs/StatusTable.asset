@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a025431200174645ed8e2a04930aa6ed, type: 3}
+  m_Name: StatusTable
+  m_EditorClassIdentifier: Assembly-CSharp::StatusTableSO
+  version: v1
+  exportedAt: 2026-12-24T01:44:32+08:00
+  items:
+  - id: pas_bleed
+    name: "\u6D41\u8840"
+    kind: 1
+    duration: 4
+    tickInterval: 1
+    valuePerTick: 3
+    maxStacks: 3
+    stackRule: 0
+    controlFlag: 0
+    note: "\u6BCF\u79D2\u6263 3 \u70B9\u751F\u547D\uFF0C\u91CD\u590D\u89E6\u53D1\u5237\u65B0\u65F6\u957F\u4E0E\u5C42\u6570"
+  - id: pas_stun
+    name: "\u7729\u6655"
+    kind: 2
+    duration: 0.6
+    tickInterval: 0
+    valuePerTick: 0
+    maxStacks: 1
+    stackRule: 0
+    controlFlag: 1
+    note: "\u6301\u7EED\u671F\u95F4\u7531\u6218\u6597\u7EC4\u6309 controlFlag \u7981\u6B62\u8F93\u5165\u4E0E\u79FB\u52A8"

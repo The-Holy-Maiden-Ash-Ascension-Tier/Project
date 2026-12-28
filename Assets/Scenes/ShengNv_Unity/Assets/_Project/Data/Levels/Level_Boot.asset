@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27e0487b70b7cfb4c9ccd4cd64e5a9c9, type: 3}
+  m_Name: Level_Boot
+  m_EditorClassIdentifier: 
+  sceneName: Boot
+  displayTitle: 
+  displaySubtitle: 
+  atmosphere: {fileID: 11400000, guid: 7d2f19b8727f93e4b98a44ae6be601ae, type: 2}
+  spawnPosition: {x: 0, y: 0.1, z: 0}
+  spawnYaw: 0

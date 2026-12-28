@@ -1,0 +1,8 @@
+﻿id,name,stat,mode,minValue,maxValue,allowedSlots
+aff_atk_p,蛮力,Attack,Percent,0.05,0.12,Any
+aff_hp_p,坚韧,MaxHp,Percent,0.06,0.15,Any
+aff_def_p,厚甲,Defense,Percent,0.08,0.2,Head|Chest|Legs|Boots
+aff_crit,锐利,CritRate,Flat,0.02,0.06,Weapon|Accessory
+aff_critdmg,致命,CritDamage,Flat,0.05,0.15,Weapon|Accessory
+aff_move_p,疾行,MoveSpeed,Percent,0.03,0.08,Boots|Accessory
+aff_lifesteal,嗜血,LifeSteal,Flat,0.02,0.05,Any

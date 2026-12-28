@@ -1,0 +1,6 @@
+﻿armorType,name,defenseFactor,weightFactor,note
+Cloth,布甲,0.5,0.5,最轻，防御最低；移速惩罚最小
+Leather,皮甲,0.75,0.75,均衡
+Mail,锁甲,1,1,标准
+Plate,板甲,1.4,1.5,防御最高，最重；移速惩罚最大
+None,无,0,0,仅饰品使用，不参与护甲计算
