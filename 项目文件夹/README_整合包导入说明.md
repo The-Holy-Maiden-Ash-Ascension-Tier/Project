@@ -131,7 +131,7 @@
 | | `Assets/Items/Scripts/Managers/InventoryManager.cs` | 新增 `IsOverweight`、`CanAcceptNew`、`TotalWeightWithEquipment`：唯一入包闸门 `TryAdd` |
 | | `Assets/Items/Scripts/Managers/EquipmentManager.cs` | 移除穿装备/入口袋的超重拦截；`EquipFromStack / EquipPocketFromStack / Unequip` 仅做状态挪位 |
 | | `Assets/Items/Scripts/Managers/PotionBeltManager.cs` | 绑定提示区分「已放回背包」 |
-| 交易窗口 | `Assets/Items/Scripts/UI/ShopPanel.cs` | ① 按「净重量变化」判定：净减重（卖 > 买）无视当前超重直接放行；净增重 / 持平按最终总重是否超上限拦截；② 货架加入全部装备（25 武器 + 85 防具/饰品 + 2 药水 = 112 行），点一下放进买入栏（买入按件进背包）；③ 左列底部「已穿戴」6 格可直接卸下自己的装备（放回背包）；④ 超重 / 余额不足提示 |
+| 交易窗口 | `Assets/Items/Scripts/UI/ShopPanel.cs` | ① 按「净重量变化」判定：净减重（卖 > 买）无视当前超重直接放行；净增重 / 持平按最终总重是否超上限拦截；② 货架加入全部装备（25 武器 + 85 防具/饰品 + 2 药水 = 112 行）：点装备弹「详情小窗」（基础数值 + 词条 + 与当前装备的差值正负对比，▲红 = 变强 / ▼绿 = 变弱，弹窗内「放进买入栏」/「关 闭」；预览实例按 defId 缓存，买入的第一件就是弹窗里看到的那件，词条所见即所得），药水直接放进买入栏；买入按件进背包；③ 左列底部「已穿戴」6 格可直接卸下自己的装备（放回背包）；④ 超重 / 余额不足提示 |
 | | `Assets/Items/Scripts/UI/InventoryPanel.cs` | 负重条统一读 `TotalWeightWithEquipment`，超重显示「已超重」，穿脱失败提示不再误报负重 |
 | 存档增强 | `Assets/_Project/Scripts/Core/Save/SaveData.cs`、`SaveService.cs`、`PlayerItemsPersistence.cs`、`GameSessionPersistence.cs` | v3 增加 `hasGold / gold` 金币持久化（旧档 hasGold=false 保留初始金币）；`SaveService` 原子写（临时文件 + 落盘 + 替换）+ `.bak` / `.tmp` 回退；存档保留实例 id 不破坏比较 |
 | 战斗兼容 | `Assets/_Project/Scripts/Combat/BossBase.cs` | 在第五轮新版上把 `deliverRewardsEvenIfOverweight` 默认改为 `false`：Boss 奖励同样遵守负重规则（仅调试可开启） |
@@ -139,6 +139,8 @@
 | 重建保护 | `Assets/_Project/Scripts/Editor/SceneDesign/DataAssetBuilder.cs` | 补回 `d.opensShop = s.opensShop;`，避免 `SceneDesign → Build All` 重建交互资产时丢掉面包店老板娘开店标记 |
 
 > 12-28 晚调整：应要求移除「试穿 / 先穿后付」整套功能（试穿按钮、试穿状态与未付款回收逻辑全部删除），买入的装备一律生成后进背包；补丁包内 `ShopPanel.cs` 已更新。
+>
+> 12-28 晚新增：右列装备点击弹出详情小窗（基础数值 / 词条 / 与当前装备的差值对比；弹窗打开时底层控件不响应点击，Esc 先关小窗再关交易；买入第一件消耗预览实例）。`ShopPanel.cs` 已更新重打进补丁包。
 
 ### 与主整合包合并时的兼容性处理
 - 主整合包 12-28 版已把 12-25 补丁的 `InputBlocked` 三处接入合并进黄梓镰第五轮脚本（`ThirdPersonController` / `PlayerCombatController` / `EnemyController`），本补丁不再重复包含这三个文件；
