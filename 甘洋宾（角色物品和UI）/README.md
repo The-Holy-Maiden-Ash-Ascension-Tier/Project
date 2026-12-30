@@ -2,13 +2,27 @@
 
 > **范围说明**：本包**只包含我负责的角色 / 物品 / 背包 UI 部分**（`Assets/Items`、`Assets/Configs`、`Assets/Resources`），**不含 `Assets/_Project`**（场景、地形、Prefab、材质、战斗 / 流程脚本等）。导入时只会写入我这三个目录，**不会覆盖别人更新的地形或场景文件**。
 
-本文件夹只有 `圣女灰烬天阶_物品与UI_甘洋宾.unitypackage`（约 0.71MB）和本说明。包内 83 个文件 / 14 个文件夹 = 97 个条目，保留全部 `.meta` 与 GUID：
+本文件夹只有 `圣女灰烬天阶_物品与UI_甘洋宾.unitypackage`（约 0.91MB，2026-12-30 更新）和本说明。包内 **89 个文件 / 14 个文件夹 = 103 个条目**，保留全部 `.meta` 与 GUID：
 
 | 目录 | 内容 |
 |---|---|
-| `Assets/Items/`（17 文件 / 5 目录） | 角色 / 物品系统代码：`Core/`（`GameManager`、`IGameManager`）、`Managers/`（Config / Item / Inventory / Equipment / Wallet / Enhance / Character / PotionBelt / UI 九个子管理器）、`Domain/`（`ItemInstance`、`ItemView`、`Inventory`、`EquipmentSlots`、`StatCalculator`）、`UI/InventoryPanel.cs` |
-| `Assets/Configs/`（30 文件 / 3 目录） | `Csv/`（12 张 UTF-8 CSV + `manifest.json`）、`Editor/ConfigImporter.cs`、`Scripts/`（`ConfigData`、`ConfigDb`、`ConfigCsv`、`ConfigTableSO` + 12 个 `XxxTableSO`） |
-| `Assets/Resources/`（36 文件 / 3 目录） | `Configs/`（12 个 SO 资产）、`ItemIcons/`（23 张物品图标：5 武器 + 4 部位 × 4 甲类 = 16 防具 + 2 药水）、`UI/`（`icon_coin.png` 金币图标） |
+| `Assets/Items/`（18 文件 / 6 目录） | 角色 / 物品系统代码：`Core/`（`GameManager`、`IGameManager`）、`Managers/`（Config / Item / Inventory / Equipment / Wallet / Enhance / Character / PotionBelt / UI 九个子管理器）、`Domain/`（`ItemInstance`、`ItemView`、`Inventory`、`EquipmentSlots`、`StatCalculator`）、`UI/InventoryPanel.cs`、`UI/ShopPanel.cs`（交易窗口 + 装备详情小窗） |
+| `Assets/Configs/`（30 文件 / 4 目录） | `Csv/`（12 张 UTF-8 CSV + `manifest.json`）、`Editor/ConfigImporter.cs`、`Scripts/`（`ConfigData`、`ConfigDb`、`ConfigCsv`、`ConfigTableSO` + 12 个 `XxxTableSO`） |
+| `Assets/Resources/`（41 文件 / 4 目录） | `Configs/`（12 个 SO 资产）、`ItemIcons/`（**28 张**物品图标：5 武器 + 4 部位 × 4 甲类 = 16 防具 + 2 药水 + **5 件饰品单件图标**）、`UI/`（`icon_coin.png` 金币图标） |
+
+> `Assets/Resources/` 根目录下的 `CoalHorizon.shader`、`Footing.shader`、`VigilLight.shader` 是其他成员的资源，**不在本包内**（本包只含 `Resources/Configs`、`Resources/ItemIcons`、`Resources/UI`）。
+
+## 本次同步（2026-12-30 下午，相对 main 上一版）
+
+包内结构、条目数（89 文件 / 14 目录 = 103 条目）与 GUID 均不变，只更新了 6 个文件的内容：
+
+| 文件 | 改动 |
+|---|---|
+| `Assets/Configs/Csv/DropTable.csv`、`Assets/Resources/Configs/DropTable.asset` | 掉落表 113 → **96 行**：`drop_mob_normal` / `drop_mob_elite` 表级概率改为 1（必掉）；删除全部非剑武器行（斧 / 锤 / 弓 / 弩 共 20 行）；4 张 Boss 表各 6 件 `Guaranteed` 传说套装（头 / 胸 / 腿 / 靴 + 传说饰品 + `wpn_sword_legendary`）。 |
+| `Assets/Items/Scripts/Domain/ItemView.cs` | 新增 `QualityColor(Quality)`：普通白 / 精良绿 / 稀有蓝 / 史诗紫 / 传说橙（掉落球体与光源染色用）。 |
+| `Assets/Items/Scripts/Managers/CharacterManager.cs` | 新增 `FixedAttackOverride = 999f`：测试期主角攻击力固定 999（`-1f` 关闭恢复公式）。 |
+| `Assets/Items/Scripts/Core/GameManager.cs` | 新增静态开关 `ExternalPaused`；`InputBlocked` 改读它，不再直接引用场景侧 `PauseMenuPanel`。 |
+| `Assets/Items/Scripts/UI/InventoryPanel.cs` | 暂停时（`GameManager.ExternalPaused`）`Tab` 不开关背包；去掉对 `PauseMenuPanel` 的直接引用。 |
 
 ## 环境与导入方式
 
@@ -22,6 +36,7 @@
 ### 与场景脚本的接入点（本包不含 `_Project`，需场景工程侧已有这两处）
 
 - `Assets/_Project/Scripts/Player/ThirdPersonController.cs`：`Update` 开头 `if (ShengNv.Items.GameManager.IsInventoryOpen) return;`，Esc 判断加 `&& ShengNv.Items.GameManager.SuppressEscapeFrame != Time.frameCount`。
+- `Assets/_Project/Scripts/UI/PauseMenuPanel.cs`（场景侧暂停菜单）：打开时 `ShengNv.Items.GameManager.ExternalPaused = true`，继续 / 退出 / 销毁时置回 `false`。
 - `Assets/_Project/Scripts/UI/BootMenu.cs`：点「开始游戏」后 `GameSession.ResetForNewGame();` 下面加 `if (ShengNv.Items.GameManager.Instance != null) ShengNv.Items.GameManager.Instance.NewGame();`。
 - 现有小组整合包 / `项目文件夹/` 已带这两处；`李仕远（场景搭建）/` 的单独场景包是原版，未带。
 
@@ -33,7 +48,7 @@
 | `Shift` / `空格` | 奔跑 / 跳跃 |
 | `E` | 交互（拾取 / 对话 / 对 Boss 占位按 3 次击败） |
 | `R` | 回到检查点 |
-| `Esc` | 释放鼠标（背包打开时为关闭背包） |
+| `Esc` | 关闭背包 / 关闭交易窗口与详情小窗（游戏内 Esc 暂停菜单在场景侧 `_Project`，不在本包） |
 | `Tab` | 打开 / 关闭背包 |
 | `Z` | 饮用药水：**口袋左**对应的生命药水（口袋左空着 / 未放饰品时生效） |
 | `X` | 饮用药水：**口袋右**对应的力量药水（口袋右空着 / 未放饰品时生效） |
@@ -61,6 +76,20 @@
 - 负重上限 **60**（背包 + 已穿戴 + 口袋合计）；超重时无法装备 / 卸下 / 放入口袋。
 - 点击「装备 / 口袋左 / 口袋右」= 从背包取 1 件放入对应位置（原位置装备 / 饰品回背包合并）；「丢弃」每次丢 1 件。
 
+## 交易窗口与装备详情小窗（`Assets/Items/Scripts/UI/ShopPanel.cs`）
+
+- 由 `UIManager` 创建（`GameManager.Instance.UI.Shop`），商人的前置对话念完后由场景侧调 `Shop.Open(merchantName)` 打开；与背包互斥（打开前先收起背包）；`GameManager.InputBlocked` 会读 `IsOpen`，交易期间不响应移动 / 战斗输入；`Esc` 先关详情小窗，再按一次才结束交易。
+- 草纸 / 黄铜风格，与背包同一套画法，三列布局：
+  - **左「我的所有物」**：玩家背包（可滚动），点一下把 1 件放进「将要卖出」；底部「已穿戴 · 点一下卸下（放回背包）」。
+  - **右「可售卖物品」**：商人的药水 + 全部装备（不限量）；**药水直接放进交易栏**，**装备点一下弹详情小窗**。
+  - **中「本次交易」**：将要卖出 / 将要买入两个小列表（点交易栏里的物品可以拿回 1 件）+ 结算金额：正 = 按下交易后玩家净得金币，负 = 还要付这么多（余额不够在金额上方提示「你没有足够的金币」）；「取 消」关闭窗口，「交 易」执行。
+- **交易规则**：商人没有金币上限、什么都收（按 `ItemView.SellPrice` 计价）；一次交易合并结算，卖出进账 / 买入扣款都走 `WalletManager`；买入经 `InventoryManager.TryAdd` 入包，负重不足 / 已超重会拒绝并提示（卖出的重量要大于买入的才能成交）。
+- **装备详情小窗**（点右列装备弹出）：
+  - 显示售价、基础数值（`ItemView.BaseLines`）、词条（预览实例的随机词条，`AffixText`）、与当前已穿戴装备的差值（▲红 = 变强 / ▼绿 = 变弱，带正负号；无可比项显示「数值无变化」）；底部「放进买入栏」「关 闭」；
+  - **预览实例按 `defId` 缓存**：弹窗里看到的词条就是随后买入第一件的词条（`TryExecute` 时直接消耗缓存实例）；
+  - 弹窗打开时底层两列列表 / 交易栏 / 交易取消 / 已穿戴格全部不响应点击，`Esc` 先关小窗。
+- 目前详情小窗只覆盖右列「可售卖物品」里的装备；左列「我的所有物」和中间交易栏里的物品点击不弹窗。金币入账来源：这里卖出净额，以及场景侧击杀小怪自动入账的 +50 金（后者在 `_Project`，不在本包）。
+
 ## 金币与武器强化
 
 - **金币**：新游戏初始 **300** 金（`GameManager.StartGold`），上限 999,999,999；页头金币图标后显示余额。
@@ -81,13 +110,14 @@
 
 ## 物品图标（`Assets/Resources/ItemIcons/`、`Assets/Resources/UI/`）
 
-- `ItemIcons/`：**23 张** 160×160 透明底 PNG（去白底、内容区 140 居中），品质不做区分（同系列共用一张）：
+- `ItemIcons/`：**28 张** 160×160 透明底 PNG（去白底、内容区 140 居中；饰品为 2048² 原图去白底 + 抠挂环/指环孔后裁切缩小）：
   - 武器（5）：`icon_wpn_sword`（剑）、`icon_wpn_axe`（战斧）、`icon_wpn_hammer`（战锤）、`icon_wpn_bow`（弓箭）、`icon_wpn_crossbow`（十字弩）；
   - 防具（16，部位 × 甲类）：`icon_arm_{head,chest,legs,boots}_{cloth,leather,mail,plate}`（头 / 胸 / 腿 / 脚 × 布 / 皮 / 锁 / 板，每个组合一张）；
-  - 药水（2）：`icon_pot_health`（红瓶生命药水，保留光晕半透明）、`icon_pot_strength`（金瓶力量药水，保留光晕与星点为半透明）。
+  - 药水（2）：`icon_pot_health`（红瓶生命药水，保留光晕半透明）、`icon_pot_strength`（金瓶力量药水，保留光晕与星点为半透明）；
+  - 饰品（5，单件各一张）：`icon_acc_bone_ring`（骨质指环·普通）、`icon_acc_copper_amulet`（铜制护符·精良）、`icon_acc_hunter_badge`（猎人徽章·稀有）、`icon_acc_crimson_gem`（绯红宝石·史诗）、`icon_acc_dragon_pendant`（龙血吊坠·传说）。
 - `Resources/UI/icon_coin.png`：128×128 金币图标（页头金币余额用）。
-- 映射在 `Domain/ItemView.cs`：`WeaponIconName`（按 `weaponType`）→ `PotionIconName`（按 `effect`：Heal → icon_pot_health、Strength → icon_pot_strength）→ `EquipIconName`（按 `slot` × `armorType`）→ `IconName(defId)`；25 件武器、80 件防具与 2 种药水都有图，仅 5 件饰品回退占位。
-- `InventoryPanel.DrawIcon`：有图的物品直接把图标画在纸面上（**不画底座方框**，只叠一层淡投影）；目前只剩 5 件饰品无图，回退到原来的「底座 + 占位汉字（饰）」。
+- 映射在 `Domain/ItemView.cs`：`WeaponIconName`（按 `weaponType`）→ `PotionIconName`（按 `effect`：Heal → icon_pot_health、Strength → icon_pot_strength）→ `EquipIconName`（按 `slot` × `armorType`；`SlotType.Accessory` 走 `AccessoryIconName(defId)`：itm_acc_common → icon_acc_bone_ring、itm_acc_fine → icon_acc_copper_amulet、itm_acc_rare → icon_acc_hunter_badge、itm_acc_epic → icon_acc_crimson_gem、itm_acc_legendary → icon_acc_dragon_pendant）→ `IconName(defId)`；25 件武器、80 件防具、5 件饰品与 2 种药水**全部有图**。
+- `InventoryPanel.DrawIcon` / `ShopPanel` 同理：有图的物品直接把图标画在纸面上（**不画底座方框**，只叠一层淡投影）；全部物品都有图，面板里不再出现「底座 + 占位汉字（饰）」。
 - 图标来源为 `图片资源/` 下的原图，去底后裁切缩小生成；改图后覆盖同名 PNG 即可，`.meta` 保持不变。
 
 ## 配置表（改数值只动这里）
@@ -96,32 +126,34 @@
 - 导出产物：`Assets/Configs/Csv/`（**12 张** UTF-8 CSV + `manifest.json` 版本 / 校验信息）。
 - 运行时资产：`Assets/Resources/Configs/*.asset`（**12 个** ScriptableObject）。
 - 改完 CSV 后在 Unity 菜单执行 `Config → 重新导入全部 (CSV → SO)`；`Config → 仅校验 CSV（不写资产）` 只做校验。SO 缺失 / 丢脚本 / 为空 / `PotionTable.asset` 缺 `attackPercent` 字段时编辑器会自动重导。
-- 表：装备表 85 行（4 防具部位 × 4 甲类 × 5 品质 = 80 + 饰品 5）、武器表 25 行、角色表 11 行、词条表 7 行、掉落表 113 行 6 张（普通 / 精英加权，4 个 Boss 必掉全套传说）、**药水表 2 行**（`pot_health`、`pot_strength`，手动新增，xlsx 工作簿尚未收录）。
+- 表：装备表 85 行（4 防具部位 × 4 甲类 × 5 品质 = 80 + 饰品 5）、武器表 25 行、角色表 11 行、词条表 7 行、掉落表 96 行 6 张（2 张小怪加权表：表级概率均改为 1、必掉；4 张 Boss 表：每张 6 件 `Guaranteed` 全传说）、**药水表 2 行**（`pot_health`、`pot_strength`，手动新增，xlsx 工作簿尚未收录）、**特殊物品表 10 行**（地狱 4 + 人间 6，全部 `已确认`、无「待定」：人间 `lore_prayer_tablet` 火刑场·入口围栏下、`lore_canon_scroll` 居民区·旧档案库卷宗架、`item_saint_ash` 新大教堂·前厅侧室圣物柜、`item_old_banner` 居民区·旗匠铺门口（老旗匠身旁，拾取置旗标 `old_flag_taken`，再与老旗匠对话触发后续推进）、`item_broken_statue` 居民区·小广场（可调查不可拾取）、`key_celestial_seal` 击败主教取得；`enterCodex` 均填「是」，图鉴/档案界面尚未实现）。
 - `PotionTable.csv` 列：`id,name,effect,healAmount,weight,sellPrice,description,attackPercent,duration`；`id` 必须以 `pot_` 开头；`effect=Heal` 时 `healAmount>0`；`effect=Strength` 时 `attackPercent`（0.2 = +20%）与 `duration`（秒）为必填正数。
 
 ## 代码结构（`Assets/Items/Scripts/`，namespace `ShengNv.Items`）
 
 Manager of Managers：
 
-- `Core/GameManager.cs`：单例根管理器（`RuntimeInitializeOnLoadMethod(BeforeSceneLoad)` 自动创建 + DontDestroyOnLoad），按序 Init `Config → Items → Inventory → Equipment → Wallet → Enhance → Character → PotionBelt → UI`，逆序 Shutdown；`StartGold = 300`；`NewGame()` 清空背包 / 装备（含口袋）→ 重置金币 → 清空药水临时增益 → 发演示初始装 → 重算面板；对外 `IsInventoryOpen` / `SuppressEscapeFrame` / `NewGame()`。
+- `Core/GameManager.cs`：单例根管理器（`RuntimeInitializeOnLoadMethod(BeforeSceneLoad)` 自动创建 + DontDestroyOnLoad），按序 Init `Config → Items → Inventory → Equipment → Wallet → Enhance → Character → PotionBelt → UI`，逆序 Shutdown；`StartGold = 300`；`NewGame()` 清空背包 / 装备（含口袋）→ 重置金币 → 清空药水临时增益 → 发演示初始装 → 重算面板；对外 `IsInventoryOpen` / `SuppressEscapeFrame` / `NewGame()`；另有静态开关 `ExternalPaused`：场景侧暂停菜单（Esc）打开时置 true、关闭 / 销毁时置 false，`InputBlocked` 与背包 `Tab` 判断都读它（Items 包因此不直接引用 `_Project` 的暂停脚本）。
 - `Managers/`：
-  - `ConfigManager`（读 SO）、`ItemManager`（随机词条 Roll，跳过药水）、`InventoryManager`（背包、负重、堆叠）、`UIManager`（创建并绑定背包面板）；
+  - `ConfigManager`（读 SO）、`ItemManager`（随机词条 Roll，跳过药水）、`UIManager`（创建并绑定背包面板 `InventoryPanel` 与交易面板 `ShopPanel`，`IsInventoryOpen` / `IsShopOpen`）；
+  - `InventoryManager`（背包、负重、堆叠；`internal Inventory` 不再对外暴露，外部只读 `Stacks` / `StackCount` / `TotalWeight` / `TotalWeightWithEquipment` / `ItemCount` / `IsOverweight`；**`TryAdd(item, ignoreWeight=false)` 返回 `InventoryAddResult { Added, InvalidItem, AlreadyOverweight, WouldExceedWeight }`**，失败文案统一走 `DescribeAddFailure` / `IsWeightFailure`；`SetMaxWeight` 可调上限；装备挪位走 `IInventoryMover.ReturnToBag`，不占新增名额）；
   - `EquipmentManager`（**8 槽**：武器 / 头 / 胸 / 腿 / 靴 / 饰品 + 口袋左 / 口袋右；`EquipFromStack` 穿戴、`EquipPocketFromStack` 饰品入袋、`Unequip` 卸下，均回背包合并；负重校验按 背包 + 已穿戴 + 口袋 合计）；
   - `WalletManager`（金币：`Gold` / `Changed` / `Reset` / `Add` / `TrySpend` / `CanAfford` / `ClampGold`，`MaxGold = 999999999`）；
   - `EnhanceManager`（武器强化：`BonusPerLevel = 0.06`、`CostRateOfSell = 0.5`、`CanEnhance` / `MaxLevel` / `DamageMultiplier` / `NextCost` / `TryEnhance`）；
-  - `CharacterManager`（属性整体重算、装备差值预览；`PotionAttackPercent` 由药水管理器写入）；
+  - `CharacterManager`（属性整体重算、装备差值预览；`PotionAttackPercent` 由药水管理器写入；`FixedAttackOverride = 999f` 测试用开关：`Recalculate` 后把面板攻击固定为 999，穿脱装备 / 力量药水都不变，改成 `-1f` 即恢复原公式）；
   - `PotionBeltManager`（口袋左/右药水映射与 Z/X 输入、饮用扣 1 瓶、力量药水到期计时、`ResetBuffs`；`Tick` 由 `GameManager.Update` 驱动）。
 - `Domain/`：
   - `ItemInstance`（`EquipSlot { Weapon=0, Head, Chest, Legs, Boots, Accessory=5, PocketLeft=6, PocketRight=7 }`、词条 `AffixRoll`、`enhanceLevel`）；
   - `ItemView`（名称 / 品质 / 部位 / 重量 / 售价 / 图标名 / 药水视图 / 基础数值行，`SlotLabel` 含「口袋左 / 口袋右」）；
-  - `Inventory`（列表 + 堆叠 + 负重）；`EquipmentSlots`（8 槽读写、`IsPocket`、`PutInPocket`（只收 `SlotType.Accessory` 饰品，原饰品回背包）、`Equip`、`Unequip`、`SetDirect`）；
+  - `Inventory`（`internal`：列表 + 堆叠 + 负重，只由 `InventoryManager` 持有；对外搬运接口 `IInventoryMover.ReturnToBag`）；`EquipmentSlots`（8 槽读写、`IsPocket`、`PutInPocket`（只收 `SlotType.Accessory` 饰品，原饰品回背包）、`Equip`、`Unequip`、`SetDirect`；`Equip / PutInPocket / BindPocket / Unequip` 的参数类型为 `IInventoryMover`）；
   - `StatCalculator`（最终值 = 基础 + 固定值 → 百分比一次性乘算 → 封顶；遍历 8 槽，口袋饰品与常驻装备一视同仁）。
 - `UI/InventoryPanel.cs`：只负责画和点，业务状态全在子管理器。
+- `UI/ShopPanel.cs`：交易窗口与装备详情小窗，同样只负责画和点（背包走 `InventoryManager`、金币走 `WalletManager`、物品实例走 `ItemManager`）。
 
 ## 当前边界 / 演示数据
 
-- `GameManager.SeedStarterKit()` 为演示开局直接塞入：已穿「长剑·普通」+ 背包里 生命药水 ×3、力量药水 ×3、铜制护符·精良（`itm_acc_fine`）、猎人徽章·稀有（`itm_acc_rare`）（合计负重 5.5 / 60）。约定：演示 `kit` 随内容更新替换（清掉上一类再放新的），方便进游戏直接看效果；正式版删掉 `kit` 那段即可。
-- 场景按 `E` 拾取目前只写队友的 `GameSession.Collected` 并弹 Toast，**尚未接入 `InventoryManager`**；掉落表尚未接入战斗结算。
+- `GameManager.SeedStarterKit()` 为演示开局直接塞入：已穿「长剑·普通」+ 背包里 **5 件饰品各 1 件**（`itm_acc_common` 骨质指环·普通 / `itm_acc_fine` 铜制护符·精良 / `itm_acc_rare` 猎人徽章·稀有 / `itm_acc_epic` 绯红宝石·史诗 / `itm_acc_legendary` 龙血吊坠·传说，重量均 0）+ **生命药水 ×3、力量药水 ×3**（0.5 × 6 = 3.0，同名药水叠成一格），合计负重 **3.0 / 60**。约定：演示 `kit` 随内容更新替换（清掉上一类再放新的），方便进游戏直接看效果；正式版删掉 `kit` 那段即可。
+- 场景按 `E` 拾取目前只写队友的 `GameSession.Collected` 并弹 Toast，**尚未接入 `InventoryManager`**。**掉落已接入战斗结算（在场景侧 `_Project`，不在本包）**：`LootDropService` 按本包 `DropTable` 抽物品，普通 / 精英小怪必掉 1~2 件（50% 概率 2 件、同次不重复），Boss 必掉 6 件传说（头 / 胸 / 腿 / 靴 + 传说饰品 + 传说长剑）；`LootPickup` 把掉落物留在地面，按其中最高品质染色球体与点光（颜色取本包 `ItemView.QualityColor`：普通白 / 精良绿 / 稀有蓝 / 史诗紫 / 传说橙，品质越高光源越亮越远），3.2m 内按 `E` 才入包；击杀小怪直接 `Wallet.Add(50)` 自动入账（`EnemyController.killGoldReward`，Boss 为 0），金币不掉地。
 - **存档**：本包**不含** `_Project` 的战斗 / Boss / 流程 / 存档脚本（在 `黄梓镰（动作）/` 与小组整合包里）。金币余额与口袋饰品依赖 `_Project` 侧存档桥：`SaveData.hasGold/gold`（旧存档无该字段时保留初始金币）、`PlayerItemsPersistence` 按 `EquipSlot` 索引存装备（口袋左 = 6、口袋右 = 7）；本地工程的 `_Project` 存档桥已同步扩展（金币读写、`SaveService` 原子写 + `.bak` 回退），不在本包内，需与黄梓镰对齐合入。
 - 本包**不含**任何场景资源（在 `李仕远（场景搭建）/` 与 `项目文件夹/` 里）。
-- 尚未做：金币入账来源（击杀 / Boss / 出售）与出售按钮、防具 / 饰品强化、药水以外的使用场景、快捷栏 / 镶嵌 / 套装、5 件饰品单件图标（暂用「饰」字占位）、背包打开时对玩家战斗输入的完整拦截。
+- 尚未做：Boss / 宝箱不掉金币（小怪击杀 +50 金已由场景侧接入）、防具 / 饰品强化（目前仅武器可强化）、药水以外的使用场景、快捷栏 / 镶嵌 / 套装、图鉴 / 档案界面（`SpecialItemTable.enterCodex` 尚无消费方）、交易详情小窗未覆盖左列与交易栏（仅右列装备）、负重上限固定 60（不随属性变化、不进存档，`SetMaxWeight` 接口已留）、背包打开时对玩家战斗输入的完整拦截。
