@@ -14,7 +14,7 @@
 
 ## 本次同步（2026-12-30 下午，相对 main 上一版）
 
-包内结构、条目数（89 文件 / 14 目录 = 103 条目）与 GUID 均不变，只更新了 6 个文件的内容：
+包内结构、条目数（89 文件 / 14 目录 = 103 条目）与 GUID 均不变，只更新了以下文件的内容（`ShopPanel.cs` 为 18:20 追加）：
 
 | 文件 | 改动 |
 |---|---|
@@ -23,6 +23,7 @@
 | `Assets/Items/Scripts/Managers/CharacterManager.cs` | 新增 `FixedAttackOverride = 999f`：测试期主角攻击力固定 999（`-1f` 关闭恢复公式）。 |
 | `Assets/Items/Scripts/Core/GameManager.cs` | 新增静态开关 `ExternalPaused`；`InputBlocked` 改读它，不再直接引用场景侧 `PauseMenuPanel`。 |
 | `Assets/Items/Scripts/UI/InventoryPanel.cs` | 暂停时（`GameManager.ExternalPaused`）`Tab` 不开关背包；去掉对 `PauseMenuPanel` 的直接引用。 |
+| `Assets/Items/Scripts/UI/ShopPanel.cs` | 新增 `IsStockItem`：商人可购买列表只上架剑类武器（5 把长剑），斧 / 锤 / 弓 / 弩 20 把下架；防具 80 / 饰品 5 / 药水 2 不变，商品共 92 项。 |
 
 ## 环境与导入方式
 
@@ -81,7 +82,7 @@
 - 由 `UIManager` 创建（`GameManager.Instance.UI.Shop`），商人的前置对话念完后由场景侧调 `Shop.Open(merchantName)` 打开；与背包互斥（打开前先收起背包）；`GameManager.InputBlocked` 会读 `IsOpen`，交易期间不响应移动 / 战斗输入；`Esc` 先关详情小窗，再按一次才结束交易。
 - 草纸 / 黄铜风格，与背包同一套画法，三列布局：
   - **左「我的所有物」**：玩家背包（可滚动），点一下把 1 件放进「将要卖出」；底部「已穿戴 · 点一下卸下（放回背包）」。
-  - **右「可售卖物品」**：商人的药水 + 全部装备（不限量）；**药水直接放进交易栏**，**装备点一下弹详情小窗**。
+  - **右「可售卖物品」**：商人的药水 + 全部防具 / 饰品 + **仅剑类武器**（不限量）；目前只有长剑有建模 / 动作，斧 / 锤 / 弓 / 弩 已从可购买列表下架（`ShopPanel.IsStockItem` 统一判断，以后模型补齐改这一处即可）；**药水直接放进交易栏**，**装备点一下弹详情小窗**。
   - **中「本次交易」**：将要卖出 / 将要买入两个小列表（点交易栏里的物品可以拿回 1 件）+ 结算金额：正 = 按下交易后玩家净得金币，负 = 还要付这么多（余额不够在金额上方提示「你没有足够的金币」）；「取 消」关闭窗口，「交 易」执行。
 - **交易规则**：商人没有金币上限、什么都收（按 `ItemView.SellPrice` 计价）；一次交易合并结算，卖出进账 / 买入扣款都走 `WalletManager`；买入经 `InventoryManager.TryAdd` 入包，负重不足 / 已超重会拒绝并提示（卖出的重量要大于买入的才能成交）。
 - **装备详情小窗**（点右列装备弹出）：
