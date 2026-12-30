@@ -1,117 +1,130 @@
-# BlackSaintess 动作包四连同步交付说明
+# SVT0023 隐藏普攻索敌版同步交付说明
 
 同步日期：2026-12-30　引擎：Unity 2022.3.62f3c1（Built-in RP / 旧 Input Manager）
 
+本版取代同日的“普攻锁敌 + 镜头锁定”版本：**镜头锁定、镜头锁定代码及所有可见锁定标识全部移除**，只保留完全隐藏的普攻自动索敌/转向辅助，并强化了连段、移动目标、目标接替、闪避接缓存之间的连贯性。
+
 ## 一、最终结果
 
-- `BlackSaintess.unitypackage` 已原样导入 SVT0023 的 `Assets/SaintPlayable/`；导入后与源包的 asset / asset.meta 共 62 个文件逐字节一致，0 差异。
-- 正式玩家已改为由动作包真实 FBX 驱动：`Idle / Walk / Run`、四连 `Attack1 → Attack2 → Attack3 → Attack4`、`Dodge / DodgeWalk / DodgeRun`。旧 VRM 外观、旧 C01 奔跑适配器和程序化动作只在动作包不可用时的回退路径保留，默认完全让位。
-- 普攻由三连升级为动作包四连，四段时长、命中时刻、输入缓存和位移曲线均按动作包 `Data.json` 对齐。普攻不消耗耐力。
-- 闪避键改为 **鼠标右键**（`KeyCode.Mouse1`）；`Shift` 仅保留为奔跑修饰键，`Q` 不再是闪避。攻击中右键可取消并闪避；闪避中按左键可缓存，闪避结束立即从 `Attack1` 接出。方向闪避结束后按相位回走/跑。
-- 未手动修改任何场景或 Prefab：`GameCombatBootstrap` 运行时自动挂载并绑定，进入带 Player 的关卡即可生效。
-- 主工程最终编译 0 error；仅保留原有的 `AreaPrefabBuilder.cs(231,19) CS0219` 未使用变量 warning。隔离副本实测：动作/时序主验证 81/81 通过，真实场景画面回放 93/93 通过（视觉轮不含那条纯数值总位移断言），用原始基线全新导入交付包后 Play Mode 再验 81/81 通过，均为 0 Failure、测试期间 0 条 Error/Exception/Assert。
+- **没有镜头锁定**：镜头始终是原版的自由第三人称镜头，鼠标观察、镜头位置/旋转、WASD 相对镜头移动都保持原有逻辑；索敌只改角色朝向，从未接管或改写镜头。`ThirdPersonController.cs` 已恢复为**上一轮镜头锁定改动之前**逐字节一致的版本，所有 `lockCamera* / IsCameraLocked / SetCameraLockTarget / ClearCameraLock / UpdateLockedCamera` 均不存在。
+- **没有可见标识**：不绘制四角括号、不显示「◆ 锁定」、不改底部操作提示、不改 Boot 提示。`GreyboxRuntimeOverlay.cs` / `BootMenu.cs` 已恢复为**上一轮镜头锁定改动之前**逐字节一致的版本；`DrawTargetLock`、`lockStyle` 及上一版新增的 HUD 文案均已删除。`PlayerAttackTargetingController` 不引用任何 `Camera`、`OnGUI` 或 `GUI` API，是纯内部逻辑。
+- **隐藏普攻索敌保留并重做**：点击有效左键普攻（或 `TryAttack`）时，自动在 9m 内选最近的合格怪物并**在动作方向写入前转向它**；没有 UI 标记、没有相机变化、没有对外可见状态。
+- **连贯性增强**：已交战目标优先；正在挥击/闪避时再点击只入缓存、保留/选定目标而不瞬间拧断当前动作方向；起手那一帧才对齐；挥击期间按 720°/s 平滑追踪移动目标；目标死亡/脱战后优先接替仍交战者、不打断四连与输入缓存；目标真正脱战或挥空一期后才遗忘偏好。
+- **零场景改动**：`GameCombatBootstrap` 运行时自动挂载 `PlayerAttackTargetingController` 并接线，无需改场景、Prefab、挂引用，也不改敌人 AI、Boss、成员 B 数据表/CSV、原动作包或 Packages。
+- 主工程最终编译 **0 error**，唯一 warning 为原有 `AreaPrefabBuilder.cs(231,19) CS0219`。隔离副本 Play Mode：数值/行为 **88 PASS / 0 FAIL**，画面 **24 PASS / 0 FAIL**。把最终包覆盖导入“上一版镜头锁定工程”后再次 Play Mode **88 PASS / 0 FAIL**，0 Error/Exception/Assert。
 
-## 二、最终操作与规则
+## 二、实际规则（全隐藏）
 
-| 输入 | 行为 |
+### 1. 什么时候选敌、选谁
+
+- 触发：`PlayerCombatController.Update()` 在原左键输入/光标/UI 门禁通过后，先调用隐藏的 `NotifyAttackTargetingIntent()`，再按原逻辑 `BufferAction(Attack)`；`TryAttack()` 起手前调用同一回调。`OnBasicAttackIntent()` 在 `BeginAction()` 之前运行，所以第一刀的动作方向、反馈方向都使用转向后的 `transform.forward`。
+- 候选：激活、存活、`Team == Enemy` 的 `EnemyController`（含 `BossBase` 派生），且水平距离 ≤ `autoTargetRange=9m`、高度差 ≤ `autoTargetVerticalTolerance=3m`、`!IsReturningHome`；`requireLineOfSight=true` 时从玩家胸口到怪物胸口的物理射线不被第三方碰撞体遮挡（忽略触发器、玩家自身与目标自身）。
+- 选择优先级（本次完善）：
+  1. 在这些合格候选里，**优先选已经与玩家交战的目标**（`IsAggro && !IsReturningHome && CurrentTarget == 玩家`），避免在多怪混战中追着未入战的近处旁观者打；
+  2. 没有合格的交战候选时，选水平距离最近者；同距优先更正前方、再按实例 ID 稳定决胜；仍没有则不选、不转、不动镜头，按原逻辑挥空。
+- 已有目标且仍与玩家交战的，后续点击/连段保持它，不每段重新找目标，不会被旁边更近的怪抢走。
+
+### 2. 转向与连段连贯性
+
+| 情况 | 行为 |
 |---|---|
-| `W/A/S/D`、鼠标、空格 | 原 `ThirdPersonController` 移动/视角/跳跃不变；移动时播动作包 `Walk`，按住 `Shift` 移动播 `Run`，无移动输入播 `Idle` |
-| 鼠标左键 | 普攻四连第一段起手；当前段未结束时再次左键会缓存下一段，当前段完整播完的同一帧接下一段 |
-| 鼠标右键 | 闪避。停止状态 `Dodge`；走动/有方向但未奔跑 `DodgeWalk`；奔跑 `DodgeRun`。闪避消耗 20 耐力、前 0.35s 无敌、冷却至少覆盖整段动作锁 |
-| `Shift` | 仅奔跑，不再闪避；`Q` 不再触发闪避 |
-| `E/R/Esc/Tab/Z/X` | 沿用项目原逻辑（交互/检查点/光标/背包/药水）；原有 UI 输入门禁保留 |
+| 空闲时点击普攻 / `TryAttack()` 起手 | 选中/保留目标后**立即**水平转向它，再 `BeginAction`；保证第一刀方向正确，不会先挥空再慢慢转。 |
+| 正在普攻时再次有效左键 | 只保留/确定下一击目标并写入原输入缓存；**不瞬间 Snap、不改当前段已经形成的朝向**，当前挥击轨迹不被打断。当前段结束后同一帧无缝接 `Attack2→Attack3→Attack4`，起手帧再对齐目标（通常已对齐）。 |
+| 挥击期间目标移动 | 每帧 `Quaternion.RotateTowards` 以 `attackTurnSpeed=720°/s` 平滑跟随目标；目标被角色/旗翼挡住也不影响逻辑，镜头不参与。四连各段的实际命中仍只用角色真实 `forward` 与原范围/角度结算。 |
+| 正在闪避时点击左键 | 为下一次普攻内部记下目标并写入原缓存，但**不抢闪避朝向**；闪避结束那帧若缓存起手，先在 `TryAttack` 对齐目标再起手。闪避动作、体力/无敌帧/位移全不变。 |
+| 当前目标在挥击中途死亡或被隐藏/销毁 | 立即从仍与玩家交战的其他怪物中按最近原则接替；继续当前挥击的平滑跟随，不丢缓存、不打断四连，下一段照常衔接。没有其他交战者才清空内部目标（不强停已在播放的收招）。 |
+| 当前目标活着但失去仇恨/脱战回位 | 有别的交战者就接替，没有就遗忘内部目标；不影响当前正在收招的动作状态机与自由镜头。 |
+| 点了未入战的目标 | 标记 `IsAwaitingCombat`，仅当本次普攻/闪避仍进行且目标仍在范围内时暂留；命中入战自动转正式。挥空/闪避取消/动作结束仍未入战则遗忘，不会长期吸附，内部标记始终不可见。 |
+| 玩家死亡 / `ResetCombatState` / 回检查点 | `PlayerCombatController` 调用 `ReleaseTarget()` 清空隐藏目标；不涉及镜头或 UI。 |
 
-### 1. 动作包四连时间轴
+### 3. 参数（默认值即生效，均在玩家运行时组件上）
 
-每段一次命中判定；命中时刻对齐包内 `SaintAttackTrail` 的最早有效挥击窗口中段。`durationOverride` 使用包内帧区间（60fps）。
+| 组件 | 字段 | 默认 | 说明 |
+|---|---|---:|---|
+| `PlayerAttackTargetingController` | `enableAutoTarget` | `true` | 隐藏索敌总开关；关掉后不选敌/转向，已有内部目标下一帧清空 |
+| | `autoTargetRange` | `9m` | 自动寻找新目标最大水平距离（接替已交战者不受该距离限制） |
+| | `autoTargetVerticalTolerance` | `3m` | 自动选敌最大高度差 |
+| | `requireLineOfSight` / `lineOfSightMask` | `true` / `~0` | 自动选敌视线遮挡门禁 |
+| | `attackTurnSpeed` | `720°/s` | 挥击期间跟随移动目标的角速度；空闲起手仍瞬间对齐 |
+| `GameCombatBootstrap` | `autoAttachAttackTargeting` | `true` | 运行时自动挂载并接线新的隐藏索敌组件 |
 
-| 输入次序 | 动作片段 | 动作包帧区间 | 时长 | 命中时刻 | 默认武器（长剑·普通）倍率 | 本段位移曲线增量 |
-|---|---|---|---:|---:|---:|---:|
-| 第1段 `Sword1` | `Attack1` | 77f | 1.2833s | 0.3667s | 1.0 | 1.6013m |
-| 第2段 `Sword2` | `Attack2` | 60f | 1.0000s | 0.2000s | 1.0 | 0.1787m |
-| 第3段 `BannerSweep` | `Attack3` | 125f | 2.0833s | 0.9000s | 1.4 | 0.4799m |
-| 第4段 `BannerThrust` | `Attack4` | 52f | 0.8667s | 0.3500s | 1.4 | 0.3401m |
-| **四连合计** | | **314f** | **5.2333s** | | | **2.6000m** |
+没有任何镜头锁定参数；`ThirdPersonController` 不再有相关字段。
 
-- 默认 `allowComboEarlyChain=false`，不会像旧三连那样在命中后提前截断长收招；只有已缓存下一击才在同帧连段。收招、被闪避取消或中断后，下一次左键从第1段重新开始。
-- 位移方向为角色当前朝向，逐帧取包内 `attack` 曲线的差值推动 `CharacterController.Move`；不是动画自带的根运动开关。实际撞到场景障碍时物理碰撞会正常阻挡，位移小于理论值。
-- 保留成员 B 的武器数值接入：前三段倍率取 `weapon.combo1/2/3`，第四段沿用 `combo3` 作终结倍率（当前 `WeaponDef/WeaponTable.csv` 只有三档倍率，没有强改 B 的配置表/CSV）。`weapon.attackSpeed / 1.4` 会等比例缩放整段时长、命中时刻和动画播放倍率，四段片段仍全部播放。
+## 三、代码与资源变更
 
-### 2. 闪避、取消与衔接
-
-| 闪避类型 | 选定条件 | 片段 | 锁定/无敌计时 | 曲线总位移 |
-|---|---|---|---:|---:|
-| 原地闪避 | 无移动输入 | `Dodge` | 0.7833s | 5.2000m |
-| 行走方向闪避 | 有方向输入且未奔跑 | `DodgeWalk` | 0.9833s | 5.7200m |
-| 奔跑方向闪避 | 有方向输入且 `Shift` 奔跑 | `DodgeRun` | 0.7833s | 6.9108m |
-
-- 闪避开始会取消当前普攻（结束原因 `CancelledByDodge`）并重置连段；右键取消立即切真实闪避片段，不等待攻击收招。
-- 闪避结束后，若输入缓存中存在左键，则同一帧从新一轮 `Attack1` 起手；没有缓存则回 `Idle/Walk/Run`。方向闪避后继续同样走/跑输入时，分别从包内相位回 `Walk`（53f）或 `Run`（23f），之后继续循环。
-- `PlayerCombatController` 通过可选接口 `IDodgeDurationProvider` 取动作片段的真实时长；无敌帧/冷却/动作锁共用同一计时。没有动作适配器时仍回退原 `dodgeDuration=0.4s`。
-- 攻击/闪避期间 `ThirdPersonController` 不再水平移动和转向，避免与动作包逐帧位移叠加；竖直重力照常。动作结束后的下一帧恢复正常移动。
-
-## 三、代码与资源接入
-
-### 新增（正式）
+### 新增
 
 | 路径 | 职责 |
 |---|---|
-| `Assets/SaintPlayable/` | 用户源包完整导入，未改其脚本/资源；独立 `SaintDemo.unity` 与 `SaintPlayableController` 保留，可用于单独查看动作包 |
-| `Assets/_Project/Scripts/Presentation/SaintPlayableActionAnimator.cs` | 正式玩家动作表现适配器：加载动作包 Animator，按核心状态切 Idle/Walk/Run、Attack1–4、Dodge/DodgeWalk/DodgeRun；按 `Data.json` 逐帧推位移并回走/跑相位；关闭旧 VRM、旧程序化表现与旧奔跑适配器 |
-| `Assets/_Project/Scripts/Presentation/SaintPlayableActionProfile.cs` | 动作片段、时长、命中时刻、位移曲线分段起点、回位相位等约定 |
-| `Assets/_Project/Resources/Animations/SaintPlayable/BlackSaintessVisual.prefab` | 由动作包 Prefab 剥离出的纯视觉变体（仅模型/Animator/材质，无演示相机/角色控制器/脚本） |
-| `Assets/_Project/Resources/Animations/SaintPlayable/Data.json` | 动作包时间轴/位移曲线副本，供 `Resources.Load` |
-| `Assets/_Project/Scripts/Editor/BlackSaintessIntegrationSetup.cs` | 可重复执行的资源准备（`Prepare`）与官方 `AssetDatabase.ExportPackage` 导出（`ExportSyncPackage`） |
+| `Assets/_Project/Scripts/Combat/PlayerAttackTargetingController.cs` | 唯一正式隐藏索敌组件，GUID `5d967f0a7e012564098d43d79e6f26ae`。只依赖 `PlayerCombatController / CombatStats / transform`；负责候选选择、交战优先、内部目标保持、跨目标接替、起手对齐、挥击平滑跟随；不引用 Camera/GUI。`[DefaultExecutionOrder(-5)]` 使其在 `PlayerCombatController.Update` 的命中检查前更新追踪朝向，点击回调则即时对齐。 |
 
-### 修改（正式）
+### 修改（仅 3 个正式脚本）
 
 | 路径 | 关键修改 |
 |---|---|
-| `Combat/AttackDefinition.cs` | 默认连段返回4段；时长/命中覆写采用动作包时间轴 |
-| `Combat/PlayerCombatController.cs` | 右键默认、鼠标 UI 门禁、四连缓存到段末同帧接段、无缓存收招后回第一段、闪避重置连段、动态取动作时长、提供已播放时间/结束原因供表现适配器对齐、空白武器档四段映射 |
-| `Combat/CombatFeedback.cs` | 新增 `IDodgeDurationProvider`；更新四连说明，原事件/枚举编号不变 |
-| `Player/ThirdPersonController.cs` | 执行顺序提前到 `-10`；暴露当前 WASD 输入；动作包适配器就绪且普攻/闪避期间暂停水平移动/转向/跳跃输入，保留重力；旧回退路径不锁 |
-| `Bootstrap/GameCombatBootstrap.cs` | 默认优先挂载 `SaintPlayableActionAnimator` 并让它接管闪避时长回调；资源缺失时自动回退原 VRM/程序化表现 |
-| `Presentation/GreyboxRuntimeOverlay.cs`、`UI/BootMenu.cs`、`Presentation/GreyboxCombatPresentation.cs` | 游戏 HUD/主菜单提示改为「左键普攻四连 / 右键闪避」并更新相关说明 |
+| `Combat/PlayerCombatController.cs` | `attackTargetingBehaviour` 自动查找与接线；有效左键分支在 `BufferAction` 前、`TryAttack` 在 `BeginAction` 前调用同一隐藏 `NotifyAttackTargetingIntent()`；`HandleOwnerDied()/ResetCombatState()` 调 `ReleaseTarget()`。其余四连/闪避/缓存/体力/命中/伤害代码原样。 |
+| `Bootstrap/GameCombatBootstrap.cs` | 新增 `autoAttachAttackTargeting=true`；`EnsurePlayerCombatForActiveScene()` 运行时 `AddComponent<PlayerAttackTargetingController>()` 并绑定，重复调用幂等。 |
+| `Editor/BlackSaintessIntegrationSetup.cs` | 正式导出清单加入新索敌脚本；并保留旧 `PlayerTargetLockController.cs` 路径用于覆盖导入兼容（见下）。 |
 
-未修改：场景 `.unity`、`Player.prefab`、`Packages/manifest.json`、`Assets/Configs/Csv`、成员 B 数据表、原 VRM 资源、源动作包内容。无新增 UPM 包或输入系统依赖。
+### 回退 / 删除上一版新增
+
+- `Player/ThirdPersonController.cs`、`Presentation/GreyboxRuntimeOverlay.cs`、`UI/BootMenu.cs`：**逐字节恢复为上一轮镜头锁定改动之前的版本**，不含任何镜头锁定/HUD 锁定标识/提示。
+- 原 `Combat/PlayerTargetLockController.cs` 的 MonoBehaviour 镜头锁定实现已完全删除；为兼容“项目里已经导入上一版镜头锁定包”的覆盖升级，旧路径现在只有一个 `[Obsolete]` 的 **非 MonoBehaviour 静态占位类**，运行时不会挂载、不读写任何东西，仅用于在导入新包时覆盖掉旧脚本，避免残留旧 API 引用。新逻辑在新文件中。
+- 未修改：所有场景 `.unity`、`Player.prefab`、敌人 Prefab、`EnemyController.cs`/Boss、`AttackDefinition.cs`、原 `Assets/SaintPlayable/` 动作包、配置表/CSV、Packages/ProjectSettings。没有新增任何镜头、输入或 UI 依赖。
 
 ## 四、`D:\黄梓镰 (动作）` 同步内容
 
-该目录在本次操作前只有旧交付包和 README，没有 `Assets/ProjectSettings/Packages`，**不是可直接打开的 Unity 工程**。因此不能在该目录本身进入 Play Mode；本次按它原来的用途把它作为交付目录同步：
-
 | 文件/目录 | 说明 |
 |---|---|
-| `ShengNvAction_UnityPackage.unitypackage` | **已更新为整合交付包**（Unity 官方导出）。适用于原始/既有 SVT0023：含动作包全模块、正式接入源码与 Resources 变体，导入即生效；不含测试脚手架、验证记录 |
-| `README_导出说明.md` | 更新为本次四连/右键闪避导入、包内容、验证与回退说明 |
-| `历史备份_20261230_BlackSaintess导入前/` | 原 6 轮交付包（11,303,984 bytes，SHA-256 `92a3d7da…657ae2`）与原 README 完整备份 |
-| `来源_原始动作包_未修改.unitypackage` | 用户提供的源动作包备份（18,580,608 bytes，SHA-256 `e69f8c34…0619ea`），未改 |
+| `ShengNvAction_UnityPackage.unitypackage` | **已更新为隐藏索敌版整合包**（Unity 官方 `AssetDatabase.ExportPackage` 导出）。 |
+| `README_导出说明.md` | 本说明。 |
+| `历史备份_20261230_移除镜头锁定前/` | 本次同步前的上一版“镜头锁定 + 可见标识”交付包（18,624,047 bytes，SHA-256 `8ea2f275d154b0b9fbdcae9c512bb78570965cf91958676851825fd209bc7ad8`）与原说明（19,648 bytes）。 |
+| `历史备份_20261230_普攻锁敌镜头锁定前/` | 更早一轮（未加任何索敌的四连 + 右键闪避）交付包与原说明，上一轮已有，本次保留未动。 |
 
-整合包：**18,617,665 bytes，SHA-256 `ac31360510942f6f7ff0bfc5b02a4ca51cfd94f98ee69e0ffc57b031ad26fdd0`，47 个 GUID 条目 = 42 文件 + 5 目录**。包的 `pathname/asset/asset.meta` 已经过独立脚本核对：期望路径无缺无多、所有 asset 与 meta 和正式 SVT0023 逐字节一致、GUID 与工程 meta 一致且唯一；并实际导入到“导入前原始基线副本”后完成 Play Mode 验证。
+最终整合包：**18,623,205 bytes，SHA-256 `8f244d7421c53f0ba63e8aa5c74517d02aff86ccd7d4570afa640b1906b0b3d4`**。
 
-### 导入整合包（已有 SVT0023 的其他副本）
+包内清单核对：**49 个 GUID 条目 = 44 文件 + 5 目录**。比上一版多出的正式文件是 `PlayerAttackTargetingController.cs`；旧 `PlayerTargetLockController.cs` 被替换为兼容占位；所有期望路径无缺无多，所有 asset 与 asset.meta 与正式工程逐字节一致，GUID 与工程 meta 一致且唯一。详见 `交付导出\交付包清单.json`、`交付导出\交付包校验结果.txt`。
 
-1. 先备份目标工程 `Assets`，关闭该工程的 Unity 编辑器（不要有其他 Unity 实例占用同一工程）。
-2. 用 Unity 2022.3.62f3c1 打开目标 SVT0023；`Assets → Import Package → Custom Package…` 选 `ShengNvAction_UnityPackage.unitypackage`，全选 Import；或命令行 `Unity.exe -batchmode -nographics -quit -projectPath "<目标工程>" -importPackage "<ASCII路径的包>"`（如遇命令行中文路径编码问题，先把包复制到 ASCII 临时路径）。
-3. 等待资源导入/脚本编译结束，打开 `Assets/_Project/Scenes/01_Hell.unity` 或 `Boot.unity` 直接 Play。无需拖任何引用；`GameCombatBootstrap` 自动完成接线。
-4. 在主工程 `D:\unity project\SVT0023` 本身，本包内容已经落盘并编译，无需重复导入；直接打开 `01_Hell.unity` Play 即可体验。
+### 导入
+
+1. 关闭占用目标工程的 Unity；备份目标工程 `Assets`。
+2. Unity 2022.3.62f3c1 打开工程，`Assets → Import Package → Custom Package…` 选新包并全选 Import；或命令行 `Unity.exe -batchmode -nographics -quit -projectPath "<工程>" -importPackage "<ASCII路径的新包>"`。**上一版镜头锁定工程可直接覆盖导入**，旧路径兼容占位会覆盖旧控制器，无需手删文件（本次已用此路径实测通过）。
+3. 等待编译结束，直接 Play `Assets/_Project/Scenes/01_Hell.unity`（或 Boot 进入）。无需拖任何引用；`GameCombatBootstrap` 自动挂载隐藏组件。
+4. 主工程 `D:\unity project\SVT0023` 已落盘并最终编译，无需再次导入。
 
 ## 五、验证证据与边界
 
-验证目录：`D:\unity project\SVT0023\验证记录\BlackSaintess四连同步_20261230\`
+验证目录：`D:\unity project\SVT0023\验证记录\普攻索敌_隐藏版_20261230\`
 
-- `验证结果\最终编译.log`：清理验证脚手架后的主工程批处理编译，0 error，唯一 warning 为原有 `AreaPrefabBuilder.cs(231,19) CS0219`。
-- `验证结果\PlayMode_four_combo.txt`：隔离副本（独立 productName，真实 `01_Hell` 场景）最终数值/行为验收，**81 PASS / 0 FAIL**。覆盖：自动接线/旧表现让位、四段动作真实片段与5.233s总时长、逐段缓存同帧连段、总位移2.6000m、右键取消攻击、20耐力/无敌帧、闪避中缓存→结束后 Attack1、连续攻击/闪避、走/跑/三类闪避/相位回接、零运行 Error/Exception/Assert。
-- `验证结果\PlayMode_visual.txt`：同场景带时钟冻结截图的回放，**93 PASS / 0 FAIL**（视觉轮少一条用于数值隔离的纯位移断言；真实场景中四连位移同样为2.6000m）。
-- `截图\`：真实 `01_Hell` 运行画面（Idle、Attack1–4、收招 Idle、Dodge、闪避后 Attack1、Walk、Run、DodgeWalk、DodgeRun、闪避接回 Run）共13张，`_screenshots_overview.jpg` 为缩略总览。
-- `验证结果\交付包全新导入_PlayMode.txt` 与 `交付包_全新基线实际导入.log`：从导入前备份还原原始基线，再只导入最终交付整合包，Play Mode **81 PASS / 0 FAIL**；证明 D 目录交付包本身可恢复接入，不依赖主工程验证残留。
-- `验证结果\交付包Unity导出.log`、`交付导出\交付包清单.json`、`交付导出\交付包校验结果.txt`：官方导出的包内容/哈希/逐字节核对。
-- `测试脚本\`：本次自动化测试驱动留存（未包含在正式 Assets 或交付包中）。
+- `验证结果\最终编译.log`：主工程最终批处理编译 exit 0，0 error；唯一 warning 是原有 `AreaPrefabBuilder.cs(231,19) CS0219`。
+- `验证结果\PlayMode_数值验收.txt`：开发隔离副本（独立 productName，真实 `01_Hell` / 自动引导 / 黑色圣女动作包 / `EnemyController`），**88 PASS / 0 FAIL**；`验证结果\PlayMode_画面验收.txt` 为同一隔离副本带渲染验收，**24 PASS / 0 FAIL**。
+- `验证结果\上一版工程覆盖导入_PlayMode.txt` + `上一版工程覆盖导入最终包.log`：隔离的上一版镜头锁定工程（含旧 HUD/ThirdPerson 镜头锁定代码）**只覆盖导入最终新包**后，关键文件与主工程逐字节一致，Play Mode **88 PASS / 0 FAIL**。
+- `验证结果\交付包Unity导出.log`、`交付导出\交付包清单.json`、`交付导出\交付包校验结果.txt`。
+- `截图\01..05` 与 `_screenshots_overview.jpg`：真实 `01_Hell` 出生点的隐藏索敌回放；蓝色胶囊是隔离验收脚本运行时创建的临时靶怪，不在正式工程/交付包。
+- `测试脚本\`：本轮临时 Play Mode 驱动，未放进正式 Assets/交付包。
 
-验证边界（如实记录）：Unity 批处理的 Game View 无法保持鼠标锁定（实测 `Cursor.lockState=None`），因此全量自动化的“缓存下一击”部分临时将 `blockInputWhenCursorUnlocked` 设为 false 来模拟实际游玩时的锁定光标；正式默认值仍为 true，测试也单独断言了该默认值和 `dodgeKey==KeyCode.Mouse1`。物理鼠标/键盘事件未由自动化做 OS 级仿真；鼠标左/右键走 Unity 标准 `Input.GetMouseButtonDown(0)` / `GetKeyDown(KeyCode.Mouse1)`，实际游玩时左键起手/缓存与右键闪避均由同一核心入口执行。低帧率或复杂障碍下实际位移可能因碰撞器阻挡而小于曲线理论值，这是正常物理结果。
+数值/行为轮逐项复核（88 条 PASS）覆盖：
+
+1. 自动引导仅挂载新的 `PlayerAttackTargetingController`；旧 `PlayerTargetLockController` 不是 MonoBehaviour、玩家上无该旧组件；`ThirdPersonController` 无任何 CameraLock 字段/属性/方法；`GreyboxRuntimeOverlay` 无 `DrawTargetLock/lockStyle`；Overlay/Boot/ThirdPerson 源码无锁敌/镜头锁定文字，新索敌源码不含 Camera/GUI API。
+2. 侧方 2m 近怪 vs 前方 5m 远怪：点普攻选最近者并在起手瞬间转向（侧方 90°，dot=1.00000）；首刀真实命中扣血/入战；起手、命中、收招每一步镜头旋转与初始自由镜头完全一致（`cameraFree=True`，前向不变）。
+3. **完整四连**：真实动作包 `Attack1→Attack2→Attack3→Attack4`，三个缓存节点均无缝同帧接段，actionId 连续；四段命中 4 个不同 actionId 的真实 `AttackHit`，目标持续掉血；全程镜头前向/旋转完全不变（不是截图观感，是每步 Quaternion 角度断言）。
+4. 四连过程中第1/2/3段分别把目标横移 45°/-35°/+35° 并模拟“有效左键点击 → Notify + Buffer”：点击瞬间朝向保持不变（立即面向仍≈cos 原夹角，不 Snap）、随后平滑追到 dot>0.99、下一段无缝继续；最终四连全部命中同一目标。
+5. 多目标优先：近处未入战 1.8m、右侧已交战 3.2m，点普攻选择并转向已交战的 3.2m 怪。
+6. 目标在命中前被击杀：当前挥击不中断并平滑转向已交战的 B（不选未入战的 C）、原 Attack1 的命中事件真实结算到 B、缓存输入无缝接 Attack2 并同样命中 B；全程镜头不动。
+7. 原目标活着但 `ClearAggro()`：自动接替仍交战的另一只并平滑面向；另一只也 `ClearAggro()` 后内部目标清空，不中断挥击，全程不影响镜头。
+8. 范围外 10.2m 不选；墙后 4.5m 受视线门禁拒绝，移除遮挡后可立即面对；8m 未入战目标点后暂留、挥空一期结束后自动遗忘；所有场景镜头都自由。
+9. 闪避→缓存：无目标右键闪避后，在闪避中模拟有效左键只记目标/缓存、不抢闪避朝向；闪避结束立刻接出 `Attack1`，此时才对齐并真实命中入战，全程无镜头转动。
+10. 所有轮 Error/Exception/Assert=0。
+
+### 边界
+
+- 批处理 Game View 没有可锁定的真实鼠标光标（沿用前轮已记录边界）。数值轮在**先断言正式默认 `blockInputWhenCursorUnlocked==true`、`dodgeKey==Mouse1`**之后，仅在该隔离测试进程内把 `blockInputWhenCursorUnlocked` 临时设为 false，让模拟有效点击产生的输入缓存不被批处理光标状态清掉；同时用反射按 Update 中完全相同的顺序调用私有 `NotifyAttackTargetingIntent()` + `BufferAction(Attack)` 模拟“攻击中有效左键”。未做 OS 级物理鼠标注入；正式左键分支、`TryAttack`、右键/`TryDodge` 的代码路径均为同一套真实逻辑。
+- 数值轮在真实 `01_Hell` 内把玩家移到无场景几何的远端坐标，用真实 `EnemyController + CombatStats + CapsuleCollider` 测试怪；所有伤害、入战、清仇、死亡均由真实组件路径结算，无直接写目标状态。画面轮留在真实出生点，蓝柱靶怪是隔离测试临时运行时创建、Unlit 材质以便识别。
+- 截图为 `Camera.Render` 的真实场景相机输出，不含 OnGUI；“没有锁定 UI 标识”由 Overlay/Boot 文件的逐字节回退 + 类型反射无 `DrawTargetLock/lockStyle` + 源码文本检查验证，并非靠相机截图像素判断。
+- 镜头原本就不处理墙体碰撞（本次恢复原逻辑），因此自由镜头仍可能像旧版一样被场景遮挡；这不是本次新增行为。自动转向只负责角色朝向，不增加攻击距离/不保证超出刀长的攻击命中。
 
 ## 六、回退
 
-- SVT0023：`导入前备份\SVT0023_Assets_Packages_ProjectSettings.zip` 是改动前 `Assets/Packages/ProjectSettings` 的完整快照；关闭 Unity 后把其中 `Assets/` 覆盖回已备份的工程即可（不要覆盖 `验证记录/`）。
-- D 目录：`历史备份_20261230_BlackSaintess导入前\ShengNvAction_UnityPackage.unitypackage` 与 `README_导出说明.md` 可恢复旧交付状态。
-- 单功能关闭：在运行时新增的 `GameCombatBootstrap` 上设 `preferBlackSaintessActionPack=false` 可回退原 VRM 程序化动作与旧奔跑适配器；正式默认 true。动作包资源缺失也会自动走该回退路径。
+- D 交付目录：把 `历史备份_20261230_移除镜头锁定前\ShengNvAction_UnityPackage.unitypackage` 与同目录 README 覆盖回 D 根目录，即回到上一版“镜头锁定 + 可见标识”（若想回到更早无索敌版，用 `历史备份_20261230_普攻锁敌镜头锁定前\`）。
+- 主工程源码：`验证记录\普攻索敌_隐藏版_20261230\改动前备份_镜头锁定版\` 有本次改动前 7 个正式脚本的逐字节副本（文件名用 `__` 分隔路径）；覆盖回原路径并重新打开 Unity 即回到上一版。若要回到“完全没有普攻索敌”的正式版本，可用 `验证记录\普攻锁敌与镜头锁定_20261230\改动前备份\` 的 6 个脚本覆盖并删除 `PlayerAttackTargetingController.cs` 与旧 `PlayerTargetLockController.cs`（或让其恢复旧内容）。
+- 单功能关闭：在 `GameCombatBootstrap` 上取消 `autoAttachAttackTargeting` 可不再挂载；或对已挂载的 `PlayerAttackTargetingController` 设 `enableAutoTarget=false`，下一帧遗忘内部目标，原四连/闪避/自由镜头照旧。
