@@ -1,3 +1,0 @@
-﻿id,name,kind,duration,tickInterval,valuePerTick,maxStacks,stackRule,controlFlag,note
-pas_bleed,流血,Debuff,4,1,3,3,Refresh,None,每秒扣 3 点生命，重复触发刷新时长与层数
-pas_stun,眩晕,Control,0.6,0,0,1,Refresh,Stun,持续期间由战斗组按 controlFlag 禁止输入与移动
